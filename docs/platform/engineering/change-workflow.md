@@ -78,6 +78,10 @@ open pull request branch, or another task's uncertain or active branch.
 
 ## Traceability
 
+For WS00–WS16, use the [shared workstream index](./workstreams.md) to route the change
+and locate current evidence. Agents update the owning issue or PR in place. Routing adds
+no project fields or approval gates. The existing PR template and promotion rules still apply.
+
 Use the existing GitHub Project **BOBA Bear — Product Delivery** and its current fields: Status,
 Delivery Stage, Priority, Gate, Capability, Work Item Type, and Founder Action. Work item types
 already on that field are Epic, Story, Task, Bug, UAT Finding, Decision, Gate, and Parked

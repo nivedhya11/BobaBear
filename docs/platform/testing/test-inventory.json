@@ -31,11 +31,11 @@
     "note": "Protected evidence and generated reports are never classified as executable test source."
   },
   "counts": {
-    "trackedPathsConsidered": 2490,
-    "executableTestFiles": 590,
+    "trackedPathsConsidered": 2494,
+    "executableTestFiles": 591,
     "sourceTestFiles": 169,
     "testsTreeExecutableFiles": 302,
-    "scriptTestFiles": 119,
+    "scriptTestFiles": 120,
     "playwrightSpecs": 15,
     "vitestConfigs": 2,
     "playwrightConfigs": 9,
@@ -46,8 +46,8 @@
     "packageCheckCommands": 17,
     "packageCoverageCommands": 1,
     "packageInventoryCommands": 2,
-    "ciWorkflowFiles": 4,
-    "ciValidationSteps": 137,
+    "ciWorkflowFiles": 5,
+    "ciValidationSteps": 138,
     "protectedEvidenceTrackedFiles": 3,
     "archiveTrackedFiles": 92
   },
@@ -645,7 +645,8 @@
     "scripts/validation-summary.test.mjs",
     "scripts/verify-local-fonts-build.test.mjs",
     "scripts/workforce/cli-support.test.mjs",
-    "scripts/working-tree-fingerprint.test.mjs"
+    "scripts/working-tree-fingerprint.test.mjs",
+    "scripts/workstream-brief.test.mjs"
   ],
   "playwrightSpecs": [
     "tests/e2e/commercial-workspace.spec.ts",
@@ -1634,6 +1635,16 @@
         {
           "name": "Payment reconciliation",
           "run": "npm run test:payment-reconciliation"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/workstream-brief.yml",
+      "name": "Workstream brief",
+      "validationSteps": [
+        {
+          "name": "Read issues and pull requests",
+          "run": "set -eo pipefail\nnode scripts/workstream-brief.mjs | tee \"$GITHUB_STEP_SUMMARY\""
         }
       ]
     }
@@ -3727,6 +3738,23 @@
     },
     {
       "path": "scripts/working-tree-fingerprint.test.mjs",
+      "runner": "node:test",
+      "domain": "scripts",
+      "testType": "script-unit",
+      "dbRequired": "NO",
+      "browserRequired": "NO",
+      "externalProviderSubstitute": "UNKNOWN",
+      "packageCommands": [
+        "test:scripts"
+      ],
+      "ciInclusion": "YES",
+      "test1Layers": [
+        "1-unit"
+      ],
+      "classificationConfidence": "HEURISTIC"
+    },
+    {
+      "path": "scripts/workstream-brief.test.mjs",
       "runner": "node:test",
       "domain": "scripts",
       "testType": "script-unit",
