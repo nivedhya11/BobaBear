@@ -13,6 +13,10 @@ Current-first reading, the non-authority of historical snapshots, and the 50,000
 
 ## Minimum sufficient context
 
+Follow the shared context bootstrap in `AGENTS.md`. Use the workstream index to find
+the owning issue, dependencies and exact PR head. Open only the relevant evidence.
+On resume, compare the current head and main with the last reviewed commits before reuse.
+
 Apply **MINIMUM_SUFFICIENT_CONTEXT** from
 `docs/platform/PRODUCT-DELIVERY.md#ai-execution-and-documentation-efficiency`.
 

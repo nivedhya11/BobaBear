@@ -64,6 +64,11 @@ authorization. Story completion does not constitute IMP acceptance.
 
 ## Compact R1 completion report
 
+For shared work, include the routing line and short evidence delta from
+[`workstreams.md`](../../../../docs/platform/engineering/workstreams.md) in the existing
+authorized issue or PR. Link that record in the delivery artifact. If publication is
+unavailable, flag the unshared delta in the report. This applies to both close templates.
+
 For ordinary R1 bounded engineering:
 
 ```text
