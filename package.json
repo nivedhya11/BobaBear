@@ -306,7 +306,7 @@
     "cross-spawn@7": "7.1.1"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "4.3.3",
     "@testcontainers/postgresql": "12.2.1",
     "@testing-library/dom": "10.4.2",
@@ -326,7 +326,7 @@
     "eslint-config-next": "16.4.3",
     "jsdom": "29.1.1",
     "pdfjs-dist": "4.10.38",
-    "playwright": "1.64.1",
+    "playwright": "1.65.0",
     "tailwindcss": "4.3.3",
     "tsx": "4.23.15",
     "typescript": "^5",
