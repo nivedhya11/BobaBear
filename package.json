@@ -302,7 +302,8 @@
     },
     "@tailwindcss/postcss": {
       "postcss": "8.5.26"
-    }
+    },
+    "cross-spawn@7": "7.1.1"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
@@ -329,7 +330,7 @@
     "tailwindcss": "4.3.3",
     "tsx": "4.23.15",
     "typescript": "^5",
-    "vite": "8.3.5",
+    "vite": "8.3.7",
     "vite-tsconfig-paths": "6.1.1",
     "vitest": "4.1.12"
   }

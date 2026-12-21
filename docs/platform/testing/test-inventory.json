@@ -31,7 +31,7 @@
     "note": "Protected evidence and generated reports are never classified as executable test source."
   },
   "counts": {
-    "trackedPathsConsidered": 2495,
+    "trackedPathsConsidered": 2494,
     "executableTestFiles": 591,
     "sourceTestFiles": 169,
     "testsTreeExecutableFiles": 302,
@@ -46,8 +46,8 @@
     "packageCheckCommands": 17,
     "packageCoverageCommands": 1,
     "packageInventoryCommands": 2,
-    "ciWorkflowFiles": 6,
-    "ciValidationSteps": 140,
+    "ciWorkflowFiles": 5,
+    "ciValidationSteps": 138,
     "protectedEvidenceTrackedFiles": 3,
     "archiveTrackedFiles": 92
   },
@@ -1635,20 +1635,6 @@
         {
           "name": "Payment reconciliation",
           "run": "npm run test:payment-reconciliation"
-        }
-      ]
-    },
-    {
-      "path": ".github/workflows/verify-workstream-brief.yml",
-      "name": "Verify workstream brief and dependency resolution",
-      "validationSteps": [
-        {
-          "name": "Resolve compatible dev dependencies and show package changes",
-          "run": "npm pkg set \"overrides.cross-spawn@7=7.1.1\" \"devDependencies.vite=8.3.7\"\nnpm install --package-lock-only --no-fund --ignore-scripts --no-audit\ngit diff --stat -- package-lock.json package.json\nnode --input-type=module <<'NODE'\nimport fs from 'node:fs';\nimport {execFileSync} from 'node:child_process';\nconst from = JSON.parse(execFileSync('git',['show','HEAD:package-lock.json'])).packages;\nconst to = JSON.parse(fs.readFileSync('package-lock.json')).packages;\nfor (const name of new Set([...Object.keys(from), ...Object.keys(to)])) {\nif (JSON.stringify(from[name]) !== JSON.stringify(to[name])) console.log('PACKAGE_CHANGE ' + JSON.stringify([name, to[name] ?? null]));\n}\nNODE\ngit hash-object package-lock.json\nnpm run audit:npm-sca"
-        },
-        {
-          "name": "Check live issue and review context",
-          "run": "node scripts/workstream-brief.mjs --item 591"
         }
       ]
     },
