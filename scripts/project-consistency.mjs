@@ -25239,8 +25239,15 @@ function checkAgentsPointer() {
     "TESTING.md",
     "ALIGNMENT_GATE",
     "CR_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES",
+    "SOLE_AGENT_OPERATING_CONTRACT = YES",
+    "NO_INVENTED_BINDING_SEMANTICS = YES",
+    "X_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES",
+    "Agents must never self-report `COMPLETE_AND_ACCEPTED`",
   ]) {
     if (!text.includes(needle)) fail("AGENTS_POINTER", `AGENTS.md missing required pointer/content: ${needle}`);
+  }
+  if (/\b(?:coding agents?|agents?) may (?:self-)?(?:report|grant|declare) `?COMPLETE_AND_ACCEPTED/i.test(text)) {
+    fail("AGENTS_INVALID_ACCEPTANCE", "AGENTS.md must not allow coding agents to self-grant COMPLETE_AND_ACCEPTED");
   }
   if (/implementation-roadmap\.md/.test(text) && !/SUPERSEDED|not an independent roadmap/i.test(text)) {
     // soft: AGENTS should not treat implementation-roadmap as current

@@ -44,6 +44,33 @@ const KERNEL_MARKERS = Object.freeze([
   ["generated current-context non-authoritative", "GENERATED_CURRENT_CONTEXT_AUTHORITY = NON_AUTHORITATIVE"],
 ]);
 
+/** Structural tokens kept in addition to the retained prose kernel markers. */
+const STRUCTURAL_KERNEL_MARKERS = Object.freeze([
+  ["sole agent contract token", "SOLE_AGENT_OPERATING_CONTRACT = YES"],
+  ["no invented binding semantics token", "NO_INVENTED_BINDING_SEMANTICS = YES"],
+  ["canonical conflict token", "CANONICAL_CONFLICT_STOPS_AFFECTED_WORK = YES"],
+  ["execution risk scale", "AGENTS_EXECUTION_RISK_SCALE = R0 | R1 | R2 | R3"],
+  ["change risk scale", "CR_SCALE = CR0 | CR1 | CR2 | CR3"],
+  ["change-risk orthogonality", "CR_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES"],
+  ["experience-risk orthogonality", "X_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES"],
+]);
+
+const REQUIRED_AUTHORITY_POINTERS = Object.freeze([
+  "VISION.md",
+  "ROADMAP.md",
+  "STATE.md",
+  "ARCHITECTURE.md",
+  "decision-register.md",
+  "PRODUCT-DELIVERY.md",
+  "EXPERIENCE.md",
+  "PRODUCT-LANGUAGE.md",
+  "TESTING.md",
+  "ALIGNMENT_GATE",
+]);
+
+const INVALID_ACCEPTANCE_RE =
+  /\b(?:coding agents?|agents?) may (?:self-)?(?:report|grant|declare) `?COMPLETE_AND_ACCEPTED/i;
+
 const MOVED_PROCEDURE_MARKERS = Object.freeze([
   {
     label: "decision template",
@@ -223,6 +250,18 @@ export function evaluateAgentContextPackaging(root = DEFAULT_ROOT) {
   if (!agents.includes("CANONICAL_CONFLICT_STOPS_AFFECTED_WORK = YES")) {
     failures.push("AGENTS.md missing kernel invariant: canonical conflict stops affected work");
   }
+  for (const [label, needle] of STRUCTURAL_KERNEL_MARKERS) {
+    if (!agents.includes(needle)) failures.push(`AGENTS.md missing structural invariant: ${label}`);
+  }
+  for (const pointer of REQUIRED_AUTHORITY_POINTERS) {
+    if (!agents.includes(pointer)) failures.push(`AGENTS.md missing required authority pointer: ${pointer}`);
+  }
+  if (!agents.includes("Agents must never self-report `COMPLETE_AND_ACCEPTED`")) {
+    failures.push("AGENTS.md missing acceptance safeguard: coding agents must never self-report COMPLETE_AND_ACCEPTED");
+  }
+  if (INVALID_ACCEPTANCE_RE.test(agents)) {
+    failures.push("AGENTS.md invalid acceptance: coding agents may not self-grant COMPLETE_AND_ACCEPTED");
+  }
 
   for (const moved of MOVED_PROCEDURE_MARKERS) {
     if (agents.includes(moved.needle)) {
@@ -232,6 +271,15 @@ export function evaluateAgentContextPackaging(root = DEFAULT_ROOT) {
     if (!existsSync(movedAbs) || !readUtf8(movedAbs).includes(moved.needle)) {
       failures.push(`moved procedure missing from ${moved.skill} (${moved.label})`);
     }
+  }
+
+  const templatesRel = ".cursor/skills/boba-delivery-reporting/references/templates.md";
+  const templatesAbs = abs(root, templatesRel);
+  if (!existsSync(templatesAbs) || !readUtf8(templatesAbs).includes("FOUNDER_SUMMARY")) {
+    failures.push(`${templatesRel} missing FOUNDER_SUMMARY`);
+  }
+  if (!existsSync(templatesAbs) || !readUtf8(templatesAbs).includes("L. Proposed State Delta")) {
+    failures.push(`${templatesRel} missing full session-close field L. Proposed State Delta`);
   }
 
   const contextRel = "docs/platform/governance/current-context.json";

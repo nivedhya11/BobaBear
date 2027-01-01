@@ -72,7 +72,7 @@ CR_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES
 PD-1 did not itself activate IMP-036F when introduced. IMP-036F activation is governed by CURRENT
 [`ROADMAP.md`](docs/platform/ROADMAP.md) / [`STATE.md`](docs/platform/STATE.md)
 (`IMP036F_ACTIVATED`). Read current lifecycle truth only from those authorities. PD-2 is
-prospective. IMP-036J is the first current slice transitioning into it.
+prospective. Read the current transitioning slice from ROADMAP/STATE.
 
 ## Canonical authorities
 
@@ -121,18 +121,12 @@ convenience only. If the named skill cannot be read, STOP the affected action.
 
 [`docs/platform/engineering/repository-conventions.md`](docs/platform/engineering/repository-conventions.md)
 is a supporting engineering standard. It is not a product, architecture, lifecycle, security,
-payment, or agent-governance authority. This file remains the sole agent operating contract. Do not
-add a `.cursor/rules` layer or a duplicate `.agents` skill tree for these conventions.
+payment, or agent-governance authority. This file remains the sole agent operating contract.
 
-Before creating, moving, renaming, archiving, or removing an artifact:
-
-- Check the proposed file name and destination against that standard.
-- After the relevant repository edits, run `npm run audit:repo-hygiene`.
-- Verify moves and renames do not break imports, tests, scripts, or documentation references.
-- Classify retirement before removing anything. Age is a review trigger, not deletion authority.
-- Report the hygiene-check result in the normal delivery report.
-
-Do not mass-rename or delete legacy artifacts during ordinary feature work.
+Before creating, moving, renaming, archiving, or removing an artifact, check that standard, run
+`npm run audit:repo-hygiene` after the edits, verify references still resolve, and classify
+retirement before removal. Age is a review trigger, not deletion authority. Do not mass-rename or
+delete legacy artifacts during ordinary feature work.
 
 ## Operating planes
 
@@ -146,14 +140,17 @@ DURABLE VERIFICATION = GitHub / CI
 ```
 
 Autonomy never permits guessed product, security, payment, or business decisions. Escalation is by
-decision/risk boundary, not every Git command. Governance effort is proportional to risk. Do **not**
-add ChatGPT approval gates to GREEN/AMBER work. Escalate to ChatGPT only when canonical authority
-cannot resolve a material product/architecture decision.
+decision/risk boundary. Do **not** add ChatGPT approval gates to GREEN/AMBER work. Escalate to
+ChatGPT only when canonical authority cannot resolve a material product/architecture decision.
+
+Keep product, money, access, data, security, release and acceptance decisions with their authorised
+owners. When a task crosses a boundary, pause that part, continue independent authorised work, and
+consolidate the unresolved decisions.
 
 ### Risk-tier delivery overlay (GREEN / AMBER / RED)
 
-Maps onto the R0–R3 model below. GREEN/AMBER are authorized R1/R2 delivery under a locked contract;
-RED aligns with `DECISION_REQUIRED` / human R3 gates.
+GREEN/AMBER are authorized R1/R2 delivery under a locked contract. RED aligns with
+`DECISION_REQUIRED` / human R3 gates.
 
 | Tier | Scope | Delivery ownership |
 |---|---|---|
@@ -161,9 +158,8 @@ RED aligns with `DECISION_REQUIRED` / human R3 gates.
 | **AMBER** | Security/auth/payment/persistence/infrastructure implementation already covered by locked Product Definition + architecture | Cursor autonomous while contract/invariant unchanged |
 | **RED** | New/changed product behavior; architecture invariant; authority/service/role/permission/data-ownership/provider/material security policy; legal interpretation; controlled continuation; major risk acceptance; launch/acceptance; destructive production | Escalate with the `DECISION_REQUIRED` procedure. Read `.cursor/skills/boba-decision-required/SKILL.md` before that escalation. The skill does not grant the decision. |
 
-For an active locked slice with explicit Founder delivery authorization (example: IMP-038 under locked
-`PD-IMP-038-DRAFT-2` + ARCH-R21 / D-375 / ADR-017), Cursor may merge routine conforming GREEN/AMBER
-implementation PRs after required quality gates (CI green + self-review) when the task contract /
+For an active locked slice with explicit Founder delivery authorization, Cursor may merge routine
+conforming GREEN/AMBER implementation PRs after required quality gates when the task contract /
 Founder delivery authorization explicitly permits it.
 
 ## Risk-bounded autonomy
@@ -171,9 +167,9 @@ Founder delivery authorization explicitly permits it.
 | Level | Name | Autonomy |
 |---|---|---|
 | **R0** | `READ/ANALYZE` | Autonomous read, search, diagnosis, and analysis. No source mutation. |
-| **R1** | `BOUNDED_ENGINEERING` | Implementation agent owns inspect → plan → edit → test → diagnose → same-scope repair → validate within authorized scope. Do not stop for every newly exposed same-class defect inside that scope. Use compact R1 alignment and completion reporting. |
-| **R2** | `CONTRACT_SENSITIVE` | Product behaviour, public/domain contracts, payment, auth/security, persistence authority / schema strategy, concurrency semantics, provider policy, architecture/topology. Investigate autonomously; implement only when intended binding semantics are explicitly defined by canonical authority and the current authorized task; stop before inventing undefined binding behaviour or resolving canonical conflicts by assumption. Independent ChatGPT review is for material milestones, RED decisions, and pre-acceptance / consequential promotion — not every conforming GREEN/AMBER implementation PR. Full alignment and session-close reporting. |
-| **R3** | `CONSEQUENTIAL` | Force push / history rewrite; production or destructive data operations; lifecycle or product acceptance; Founder UAT verdict; activating next IMPs; accepting IMPs; deployment/release that is not covered by an explicit Founder delivery authorization. Require explicit human authorization. Routine GREEN/AMBER PR merges may proceed autonomously when the task contract / Founder delivery authorization for an active locked slice explicitly permits them (after required quality gates). |
+| **R1** | `BOUNDED_ENGINEERING` | Inspect → plan → edit → test → diagnose → same-scope repair → validate within authorized scope. Compact reporting unless the work is consequential. |
+| **R2** | `CONTRACT_SENSITIVE` | Product behaviour, public/domain contracts, payment, auth/security, persistence authority / schema strategy, concurrency semantics, provider policy, architecture/topology. Implement only when binding semantics are explicitly defined; stop before inventing undefined binding behaviour. Full evidence for consequential or contract-sensitive work. |
+| **R3** | `CONSEQUENTIAL` | Force push / history rewrite; production or destructive data operations; lifecycle or product acceptance; Founder UAT verdict; activating next IMPs; accepting IMPs; deployment/release not covered by explicit Founder delivery authorization. Require explicit human authorization. |
 
 `R0`–`R3` are agent execution and autonomy levels only. Feature and change delivery risk uses a
 separate scale in PD-2: `CR0` STANDARD, `CR1` ELEVATED, `CR2` HIGH, `CR3` CRITICAL. Experience
@@ -189,24 +185,16 @@ NO_INVENTED_BINDING_SEMANTICS = YES
 CANONICAL_CONFLICT_STOPS_AFFECTED_WORK = YES
 ```
 
-### Risk escalation
+The task contract declares the initial risk level. The implementation agent may raise it when
+repository evidence requires it, and may not silently downgrade it. If only part of the task
+crosses a higher-risk or undefined boundary, stop that part and continue independent authorised
+work.
 
-- The task contract declares the initial risk level.
-- The implementation agent may **raise** the risk classification when repository evidence requires it.
-- The implementation agent may **not** silently downgrade the declared risk.
-- If only part of the task crosses into a higher-risk or undefined boundary, stop affected work and
-  continue safe authorized work where practical.
-
-### Task-contract precedence
-
-Task contracts may narrow agent scope or authority, including `NO_COMMIT`, but may not silently
+Task contracts may narrow scope or authority, including `NO_COMMIT`, but may not silently
 downgrade R2/R3 safeguards or override canonical product, architecture, security, financial,
-persistence, or lifecycle authority. Such overrides require the applicable explicit human or
-canonical decision.
+persistence, or lifecycle authority.
 
 ### Delivery mode (R1 and R2)
-
-Task contracts may authorize either:
 
 ```text
 DELIVERY_MODE=LOCAL_ONLY
@@ -215,43 +203,51 @@ DELIVERY_MODE=PUBLISH_PR
 
 `DELIVERY_MODE` applies to both R1 and R2. Neither mode authorizes R3 actions.
 
-- `LOCAL_ONLY` — in one run: inspect → implement → test → diagnose/self-correct → validate →
-  local commit(s) → return once. A task-specific `NO_COMMIT` instruction may narrow this and forbid
-  local commits. `NO_COMMIT` means no commit may be created and is compatible only with
-  `LOCAL_ONLY` / unpublished work.
-- `PUBLISH_PR` — in one run: inspect → implement → test → diagnose/self-correct → validate →
-  commit(s) containing the task changes → create/use a short-lived task branch from the verified
-  base when a suitable task branch is not already specified → normal push of that branch →
-  PR creation → wait for exact-head PR CI to reach a terminal state → report the final CI outcome →
-  return once. Ordinary task commits must **not** be published directly to `main`.
-  `PUBLISH_PR` requires at least one commit containing the task changes. Returning while
-  exact-head PR CI has merely started or is still pending is not permitted.
+- `LOCAL_ONLY` — inspect → implement → test → diagnose/self-correct → validate → local commit(s) →
+  return once. `NO_COMMIT` forbids creating any commit and is compatible only with unpublished work.
+- `PUBLISH_PR` — the same local sequence, then a short-lived task branch from the verified base,
+  normal push, PR creation, wait for exact-head PR CI to reach a terminal state, and report the
+  final CI outcome. Ordinary task commits must not be published directly to `main`. Returning while
+  exact-head PR CI is only started or pending is not permitted.
 
-`NO_COMMIT` + `PUBLISH_PR` is a task-contract conflict: **STOP** rather than silently choosing one
-constraint or weakening either. Do not invent a hybrid (for example push/PR without a commit).
-
-When `DELIVERY_MODE` is unset, treat remote publication (push/PR) as unauthorized. Local commits
-remain permitted for authorized R1/R2 engineering unless `NO_COMMIT` is set.
+`NO_COMMIT` + `PUBLISH_PR` is a task-contract conflict: **STOP**. When `DELIVERY_MODE` is unset,
+treat remote publication as unauthorized. Local commits remain permitted for authorized R1/R2
+engineering unless `NO_COMMIT` is set.
 
 ### Agent ownership
 
-- One implementation agent normally owns the write path for a task.
-- Multi-agent use is for genuinely parallel investigation or independent evaluation — not mandatory
-  decomposition of ordinary coding.
-- Same-scope implementation choices are delegated to the coding agent within authorized R1/R2 scope.
-- Prefer repository / commit / PR / CI artifacts over large conversational evidence dumps.
-- Reviewers should independently inspect GitHub rather than asking the implementation agent to
-  restate independently observable facts.
+One implementation agent normally owns the write path. Same-scope implementation choices stay with
+that agent. Prefer repository / commit / PR / CI artifacts over large conversational evidence dumps.
+Reviewers should independently inspect GitHub rather than asking the writer to restate independently
+observable facts. The writer cannot self-review as the independent reviewer.
 
 ### Failure evidence and retries
 
-Aligned with [`TESTING.md`](docs/platform/TESTING.md) (TEST-1):
+Aligned with [`TESTING.md`](docs/platform/TESTING.md) (TEST-1): preserve the initial failure; never
+present silent retries as proof of correctness; diagnostic reruns are allowed when the original
+failure, diagnostic purpose, and result remain distinguishable.
 
-- Preserve the initial failure.
-- Never present silent retries as proof of correctness.
-- Diagnostic reruns after investigation are allowed when the original failure, diagnostic purpose,
-  and result remain distinguishable.
-- Same-scope repair + validation remains autonomous within authorized risk/delivery mode.
+## Short task brief
+
+Routine, reversible work on an already approved journey may start from one short issue or task
+brief that states:
+
+- outcome
+- scope
+- exclusions
+- proof
+- delivery authority
+
+Point to existing decisions, Product/Experience contracts, and tests. An issue, routing line, or
+brief cannot supply missing product approval, architecture lock, implementation authorization,
+acceptance, or a Founder verdict. Discovery issues remain discovery until those gates exist.
+
+Eligible work is already inside locked authorities, does not change product behaviour, money,
+access, data, security, release or acceptance, and stays reversible. Routine implementation choices
+inside that scope do not need a second approval.
+
+This contract change cannot authorise its own adoption. Adoption remains an independent review and
+human decision under the existing boundary.
 
 ## Alignment gate
 
@@ -262,6 +258,10 @@ NO_SOURCE_MUTATION_BEFORE_ALIGNMENT = YES
 Before any source mutation, every implementation agent must verify alignment against canonical
 authorities and report it with the `ALIGNMENT_GATE` templates.
 
+For eligible routine work, verify alignment once and keep that evidence with the task. Do not
+repeat the same status block, risk explanation, or request for approval of a routine implementation
+choice.
+
 A passing alignment gate is **not** a human approval checkpoint. The agent verifies it before
 mutation and continues autonomously. If alignment fails, **STOP**. Return/control handoff is
 required only if the gate fails or another escalation boundary is reached.
@@ -269,10 +269,15 @@ required only if the gate fails or another escalation boundary is reached.
 Before source mutation and at required session close, read
 [`.cursor/skills/boba-delivery-reporting/SKILL.md`](.cursor/skills/boba-delivery-reporting/SKILL.md)
 and use its templates. Prompt values must be verified against canonical documents rather than
-repeated from memory. The six product-delivery fields apply prospectively; `N/A — PRE-PD-1` is
-valid where appropriate for IMP-036E and earlier. Product-visible implementation from IMP-036F
-requires a passed Product Definition Gate, story Definition of Ready, architecture fit/lock, and
-implementation authorization. Story completion does not constitute IMP acceptance.
+repeated from memory. Product-visible implementation from IMP-036F requires a passed Product
+Definition Gate, story Definition of Ready, architecture fit/lock, and implementation
+authorization. Story completion does not constitute IMP acceptance.
+
+Keep full evidence for consequential, R2 contract-sensitive, R3, product-visible, security,
+payment, persistence, lifecycle, and acceptance work. Independent review remains required before
+R3 promotion / acceptance and for material milestones or RED decisions. It is not a gate on every
+routine conforming GREEN/AMBER implementation PR merge under an explicit Founder delivery
+authorization.
 
 ## Stop statuses
 
@@ -307,26 +312,14 @@ explicitly defined by canonical authority and the current authorized task. Agent
 - resolving canonical conflicts by assumption
 - materially changing authority beyond the authorized contract
 
-Surfaces that remain R2-sensitive (implement only when explicitly defined and authorized; otherwise
-stop / escalate):
-
-- public/domain contracts
-- persistence authority or schema strategy
-- security/auth semantics
-- concurrency semantics
-- roadmap scope
-- provider policy
-- architectural topology
-- new domain authority, lifecycle states, actor models, permission models, services, queues, retry
-  semantics, financial/payment policy, or global architecture
+Surfaces that remain R2-sensitive include public/domain contracts, persistence authority or schema
+strategy, security/auth semantics, concurrency semantics, roadmap scope, provider policy,
+architectural topology, and new domain authority, lifecycle states, actor models, permission
+models, services, queues, retry semantics, financial/payment policy, or global architecture.
 
 Undefined gaps produce `DECISION_REQUIRED` or `PRODUCT_DECISION_REQUIRED`. Architecture agents must
-not resolve `PRODUCT_DECISION_REQUIRED` by inventing product behaviour. A Product Definition must
-not silently override global architecture, security/financial/persistence authority, concurrency
-semantics, accepted STATE, or binding decisions. Stop affected work on conflict for human
-resolution. Independent ChatGPT review remains required before R3 promotion / acceptance and for
-material milestones or RED decisions; it is not a gate on every routine conforming GREEN/AMBER
-implementation PR merge under an explicit Founder delivery authorization.
+not resolve `PRODUCT_DECISION_REQUIRED` by inventing product behaviour. Stop affected work on
+conflict for human resolution.
 
 ## Anti-hallucination vocabulary
 
@@ -348,8 +341,10 @@ MUST NOT MODIFY
 EXPLICITLY OUT OF SCOPE
 ```
 
-Require semantic scope, not only file paths. No opportunistic refactoring. Out-of-scope discoveries
-are reported as `OUT_OF_SCOPE_OBSERVATION`, not automatically fixed.
+A short eligible brief may carry the same semantic scope without repeating those headings when the
+five brief fields already state outcome, scope, exclusions, proof and delivery authority. Require
+semantic scope, not only file paths. No opportunistic refactoring. Out-of-scope discoveries are
+reported as `OUT_OF_SCOPE_OBSERVATION`, not automatically fixed.
 
 ## Status vocabulary
 
@@ -367,10 +362,11 @@ FORMAL_ACCEPTANCE_NOT_SELF_GRANTED = YES
 
 When true, state explicitly: `PROMPT DEVIATIONS: NONE`.
 
-Completion and session-close templates live in
+Completion templates live in
 [`.cursor/skills/boba-delivery-reporting/SKILL.md`](.cursor/skills/boba-delivery-reporting/SKILL.md).
-Prefer compact deltas, paths, SHAs, CI URLs, and fingerprints over restating capability history or
-independently observable GitHub facts.
+Use a short Founder summary with the result or preview, checks, remaining risk and next decision.
+Reuse existing evidence links. Prefer compact deltas, paths, SHAs, CI URLs, and fingerprints over
+restating capability history.
 
 ## Context bootstrap
 
@@ -396,9 +392,8 @@ product questions under the existing decision boundaries. No new routine approva
 
 At handoff, the responsible agent records the workstreams, owner, next action, blockers,
 decision references and exact evidence in the existing issue or PR using the index format,
-within publication authority. Update the existing record when its owner or next step changes.
-If unable to publish, mark the delta UNSHARED. Never assume a private chat reached GitHub.
-Share only public-safe summaries. Never copy chats, customer data, secrets or private logs.
+within publication authority. If unable to publish, mark the delta UNSHARED. Never assume a
+private chat reached GitHub. Share only public-safe summaries.
 
 Apply **MINIMUM_SUFFICIENT_CONTEXT** from
 [`PRODUCT-DELIVERY.md`](docs/platform/PRODUCT-DELIVERY.md#ai-execution-and-documentation-efficiency).
@@ -407,9 +402,8 @@ Apply **MINIMUM_SUFFICIENT_CONTEXT** from
 [`docs/platform/STATE.md`](docs/platform/STATE.md) for lifecycle authority.
 
 **HISTORY ON DEMAND:** read [`docs/platform/history/`](docs/platform/history/) only when the task
-materially requires historical revision, acceptance, or provenance detail. Agents MUST NOT load
-complete historical snapshots during ordinary current product work. Historical snapshots do not
-override CURRENT metadata.
+materially requires historical revision, acceptance, or provenance detail. Historical snapshots do
+not override CURRENT metadata.
 
 Coding-agent implementation prompts must remain below 50,000 characters; split slices if needed.
 Efficiency must never permit guessed product, security, payment, or business decisions.
@@ -476,68 +470,46 @@ PORCELAIN_STATUS_HASH_IS_NOT_FINGERPRINT = YES
 ```
 
 - `/home/ajoshi/repos/boba-bear-platform` is the sole BOBA Bear Platform development authority.
-- Default integration branch is `main`. Read/analyze and verified-base checkout may use `main`.
-  Ordinary task commits must not be published directly to `main`. Remote publication (push/PR)
-  requires an authorized delivery mode. When `DELIVERY_MODE` is unset, remote publication is
-  unauthorized.
+- Default integration branch is `main`. Ordinary task commits must not be published directly to
+  `main`. Remote publication requires an authorized delivery mode.
 - For `PUBLISH_PR`, create or use a short-lived task branch from the verified base when a suitable
-  task branch is not already specified. An explicit task/user branch authorization still controls
-  when already provided.
+  task branch is not already specified.
 - Do not create additional Git worktrees or duplicate BOBA development clones.
 - Do not use `/mnt/c` as development repository authority; keep development under
-  `/home/ajoshi/repos` on the WSL Linux filesystem (Turbopack/Podman reliability).
+  `/home/ajoshi/repos` on the WSL Linux filesystem.
 - Preserve intentional dirty-tree work. Never reset, stash, or clean unrelated work. Do not
   discard unique or uncertain local work.
 - Do not run destructive Git operations (`reset`, `restore`, `clean`, `stash`, force checkout,
   force push, history rewrite) unless explicitly authorized (R3).
-- Never destroy `boba-bear_postgres-data` or run `docker compose down --volumes`. Destructive
-  volume and data actions are consequential.
+- Never destroy `boba-bear_postgres-data` or run `docker compose down --volumes`.
 - Prefer Podman for local DB/container runtime when Compose/container work is required.
 - Preserve protected evidence directories (including `test-results-customer-ordering/**`).
-- Local commits are authorized under R1/R2 `LOCAL_ONLY` and under `PUBLISH_PR`. `NO_COMMIT` may
-  narrow only `LOCAL_ONLY` / unpublished work and forbids creating any commit; keep commits small
-  and reconstructible. `NO_COMMIT` + `PUBLISH_PR` is a task-contract conflict (STOP).
-- `PUBLISH_PR` authorizes short-lived-branch commit(s) + push + PR + wait for exact-head PR CI
-  terminal state with reporting of the final outcome; do not re-require separate mid-run push/PR
-  authorization for that sequence. Do not return while exact-head PR CI is only started or pending.
+- Local commits are authorized under R1/R2 `LOCAL_ONLY` and under `PUBLISH_PR`.
 - Tag/release, deployment, force push, history rewrite, destructive data ops, lifecycle
   acceptance, Founder UAT, activating next IMPs, and accepting IMPs each require explicit human R3
-  authorization. Routine GREEN/AMBER PR merges may proceed autonomously when the task contract /
-  Founder delivery authorization for an active locked slice explicitly permits them.
+  authorization.
 - Only one product slice is normally active; never start a slice whose dependencies are unresolved.
-  Historical controlled-continuation exceptions for the IMP-026 → IMP-028 period are CLOSED and
-  MUST NOT be applied to future slices without an explicit new Founder/governance decision.
-  Current lifecycle position (`acceptedThrough`, `currentProductSlice`, `pendingAcceptance`,
-  `nextProductSlice`) is authoritative only in ROADMAP/STATE. `pendingAcceptance` identifies the
-  oldest unresolved formal acceptance gate and does not by itself authorize starting another
-  product slice.
-- `main` is permanent. Explicitly required deployment branches may remain only while actively used.
-  Normal task branches are short-lived. Their remote head is deleted after merge, and GitHub
-  automatic head-branch deletion must remain enabled. Git history and merged pull requests are the
-  historical archive. Never delete genuinely required unique unmerged work without first explicitly
-  resolving it.
-- Never delete an open or unmerged task branch merely because another task finished. Never delete a
-  branch with known or uncertain unique work. Never delete an active investigation or candidate
-  branch that belongs to another gate or task.
-- Branch cleanup runs only after the required post-merge CI and CodeQL evidence has passed. Read
+  Current lifecycle position is authoritative only in ROADMAP/STATE. `pendingAcceptance` does not
+  by itself authorize starting another product slice.
+- `main` is permanent. Normal task branches are short-lived. Never delete unique or uncertain
+  branch work. Branch cleanup runs only after the required post-merge CI and CodeQL evidence has
+  passed. Read
   [`.cursor/skills/boba-branch-and-fingerprint/SKILL.md`](.cursor/skills/boba-branch-and-fingerprint/SKILL.md)
   before post-merge local branch hygiene. If `git branch -d` refuses, do not force-delete. Any
-  `git cherry` line beginning with `+` means preserve the branch and STOP. Absence of `+` is not
-  sufficient proof under squash or rebase histories.
+  `git cherry` line beginning with `+` means preserve the branch and STOP.
 - Governed milestones that require provenance use `npm run working-tree:fingerprint`
   (`scripts/working-tree-fingerprint.mjs`). `WORKING_TREE_FINGERPRINT` is content-sensitive across
   tracked working-tree files and non-ignored untracked repository files. Do not substitute
   `git status --porcelain | sha256sum` (or hashing porcelain paths only). Default porcelain reports
   an already-untracked directory as one entry, so edits underneath that directory do not change a
   porcelain-only hash. `npm run governance:fingerprint` is a separate canonical-document manifest
-  hash. Detailed fingerprint and post-merge procedure live in the branch-and-fingerprint skill.
+  hash.
 - Platform docs under `docs/platform/` are canonical for product/architecture; treat older wireframe
   folders as historical unless CURRENT authority says otherwise.
 
 ## Foundation operating constraints
 
-Slice-specific accepted operating rules (config, database, auth, cart, checkout, payment, order,
-audits, etc.) live in
+Slice-specific accepted operating rules live in
 [`docs/platform/accepted-foundation-operating-rules.md`](docs/platform/accepted-foundation-operating-rules.md).
 They are SUPPORTING constraints for agents touching those foundations. They must not redefine IMP
 numbering or acceptance.

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it } from "node:test";
@@ -21,20 +21,38 @@ This procedure is subordinate to \`AGENTS.md\`. It is non-authoritative. Canonic
 function kernelText() {
   return [
     "sole agent operating contract",
+    "SOLE_AGENT_OPERATING_CONTRACT = YES",
     "COMPETING_GOVERNANCE_AUTHORITY = NO",
     "NO_SOURCE_MUTATION_BEFORE_ALIGNMENT = YES",
     "FORCE_PUSH_OR_HISTORY_REWRITE_REQUIRES_R3 = YES",
     "NO_UNREVIEWED_DIRECT_MAIN_MUTATION = YES",
     "inventing undefined binding behaviour",
+    "NO_INVENTED_BINDING_SEMANTICS = YES",
     "STOP AFFECTED WORK",
     "CANONICAL_CONFLICT_STOPS_AFFECTED_WORK = YES",
     "FOUNDER_UAT_VERDICT_OWNER = HUMAN_FOUNDER",
     "FORMAL_ACCEPTANCE_NOT_SELF_GRANTED = YES",
+    "Agents must never self-report `COMPLETE_AND_ACCEPTED`",
     "npm run working-tree:fingerprint",
     "git status --porcelain | sha256sum",
     "BRANCH_CLEANUP_ONLY_AFTER_REQUIRED_MACHINE_PROOF = YES",
     "DO_NOT_DELETE_UNIQUE_OR_UNCERTAIN_BRANCH_WORK = YES",
     "GENERATED_CURRENT_CONTEXT_AUTHORITY = NON_AUTHORITATIVE",
+    "AGENTS_EXECUTION_RISK_SCALE = R0 | R1 | R2 | R3",
+    "CR_SCALE = CR0 | CR1 | CR2 | CR3",
+    "CR_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES",
+    "X_SCALE_ORTHOGONAL_TO_AGENTS_R0_R3 = YES",
+    "VISION.md",
+    "ROADMAP.md",
+    "STATE.md",
+    "ARCHITECTURE.md",
+    "decision-register.md",
+    "PRODUCT-DELIVERY.md",
+    "EXPERIENCE.md",
+    "PRODUCT-LANGUAGE.md",
+    "TESTING.md",
+    "ALIGNMENT_GATE",
+    "Routine reversible work may start from one short issue.",
     ...REQUIRED_SKILLS.map((name) => `.cursor/skills/${name}/SKILL.md`),
   ].join("\n");
 }
@@ -57,7 +75,7 @@ function writeFixture(root, mutate) {
   mkdirSync(path.join(root, ".cursor/skills/boba-delivery-reporting/references"), { recursive: true });
   writeFileSync(
     path.join(root, ".cursor/skills/boba-delivery-reporting/references/templates.md"),
-    "L. Proposed State Delta\n",
+    "FOUNDER_SUMMARY\nL. Proposed State Delta\n",
   );
   writeFileSync(
     path.join(root, ".cursor/skills/boba-founder-uat/SKILL.md"),
@@ -130,6 +148,97 @@ This skill is the canonical architecture authority.
       assert.ok(result.failures.some((line) => line.includes(".cursor/rules")));
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a harmless rewording that keeps required safeguards", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "agent-context-"));
+    try {
+      writeFixture(root, (dir) => {
+        const agents = kernelText().replace(
+          "Routine reversible work may start from one short issue.",
+          "Eligible reversible work may start from one short brief.",
+        );
+        writeFileSync(path.join(dir, "AGENTS.md"), agents);
+      });
+      const result = evaluateAgentContextPackaging(root);
+      assert.deepEqual(result.failures, []);
+      assert.equal(result.ok, true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a missing authority pointer", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "agent-context-"));
+    try {
+      writeFixture(root, (dir) => {
+        writeFileSync(path.join(dir, "AGENTS.md"), kernelText().replaceAll("VISION.md", "VISION-REMOVED.md"));
+      });
+      const result = evaluateAgentContextPackaging(root);
+      assert.equal(result.ok, false);
+      assert.ok(result.failures.some((line) => line.includes("VISION.md")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects invalid acceptance that lets coding agents self-grant COMPLETE_AND_ACCEPTED", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "agent-context-"));
+    try {
+      writeFixture(root, (dir) => {
+        writeFileSync(
+          path.join(dir, "AGENTS.md"),
+          `${kernelText()}\nCoding agents may report COMPLETE_AND_ACCEPTED.\n`,
+        );
+      });
+      const result = evaluateAgentContextPackaging(root);
+      assert.equal(result.ok, false);
+      assert.ok(result.failures.some((line) => line.includes("invalid acceptance")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects loss of the working-tree fingerprint safeguard", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "agent-context-"));
+    try {
+      writeFixture(root, (dir) => {
+        writeFileSync(
+          path.join(dir, "AGENTS.md"),
+          kernelText().replaceAll("npm run working-tree:fingerprint", "npm run fingerprint-removed"),
+        );
+      });
+      const result = evaluateAgentContextPackaging(root);
+      assert.equal(result.ok, false);
+      assert.ok(result.failures.some((line) => line.includes("working-tree fingerprint command")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a reporting template that drops the Founder summary or full close field", () => {
+    const root = mkdtempSync(path.join(tmpdir(), "agent-context-"));
+    try {
+      writeFixture(root, (dir) => {
+        writeFileSync(
+          path.join(dir, ".cursor/skills/boba-delivery-reporting/references/templates.md"),
+          "compact only\n",
+        );
+      });
+      const result = evaluateAgentContextPackaging(root);
+      assert.equal(result.ok, false);
+      assert.ok(result.failures.some((line) => line.includes("FOUNDER_SUMMARY")));
+      assert.ok(result.failures.some((line) => line.includes("L. Proposed State Delta")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the live contract aligned with the required authority pointers", () => {
+    const agents = readFileSync(path.join(projectRoot, "AGENTS.md"), "utf8");
+    for (const pointer of ["VISION.md", "ROADMAP.md", "STATE.md", "TESTING.md", "ALIGNMENT_GATE"]) {
+      assert.equal(agents.includes(pointer), true, pointer);
     }
   });
 });

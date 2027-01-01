@@ -2,6 +2,19 @@
 
 Subordinate to `AGENTS.md` and `.cursor/skills/boba-delivery-reporting/SKILL.md`. Non-authoritative. Canonical authorities named by `AGENTS.md` prevail. On canonical conflict, STOP. Do not reinterpret the conflict.
 
+## Short Founder summary
+
+Use for eligible routine work, and as the opening of any return. Reuse existing evidence links.
+
+```text
+FOUNDER_SUMMARY
+
+Result / preview: ...
+Checks: ...
+Remaining risk: ...
+Next decision: ...
+```
+
 ## Compact R1 alignment
 
 For ordinary R1 bounded engineering, report only:
@@ -18,6 +31,8 @@ Semantic Scope: ...
 Conflicts / Unverified Material Facts: ...
 Gate Result: PASS / STOP
 ```
+
+For eligible routine work, record this gate once and keep it with the task. Do not restate it at every intermediate step.
 
 ## Full alignment (R2 / R3 / elevated)
 
