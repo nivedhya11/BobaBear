@@ -12,6 +12,7 @@ import {
   checkNodeServiceHealthchecks,
   checkFinalStageIsWebRuntime,
   checkNoNodeServerAtRuntime,
+  checkStaticExportEnabled,
   checkAppServiceHasNoDatabaseAccess,
   checkAppServiceSecurityHardening,
   checkCustomerAuthServiceHasNoHostPort,
@@ -29,7 +30,7 @@ import {
 
 const VALID_DOCKERFILE = `
 ARG NODE_IMAGE=docker.io/library/node:22.23.1-bookworm-slim
-ARG NGINX_IMAGE=docker.io/library/nginx:1.30.6-alpine3.24
+ARG NGINX_IMAGE=docker.io/library/nginx:1.30.9-alpine3.24
 FROM \${NODE_IMAGE} AS base
 FROM base AS dependencies
 FROM base AS builder
@@ -180,6 +181,20 @@ test("checkPinnedBaseImages rejects a floating Node tag", () => {
   assert.equal(checkPinnedBaseImages(dockerfile).passed, false);
 });
 
+test("checkPinnedBaseImages rejects a stale Nginx pin", () => {
+  const dockerfile = VALID_DOCKERFILE.replace(
+    "docker.io/library/nginx:1.30.9-alpine3.24",
+    "docker.io/library/nginx:1.30.6-alpine3.24",
+  );
+  assert.equal(checkPinnedBaseImages(dockerfile).passed, false);
+});
+
+test("checkStaticExportEnabled rejects a broken static export", () => {
+  assert.equal(checkStaticExportEnabled('const nextConfig = { output: "export" };\n').passed, true);
+  assert.equal(checkStaticExportEnabled("const nextConfig = {};\n").passed, false);
+  assert.equal(checkStaticExportEnabled('const nextConfig = { output: "standalone" };\n').passed, false);
+});
+
 test("checkFullyQualifiedExternalBaseImages passes qualified ARG defaults and stage self-refs", () => {
   assert.equal(checkFullyQualifiedExternalBaseImages(VALID_DOCKERFILE).passed, true);
 });
@@ -189,7 +204,7 @@ test("checkFullyQualifiedExternalBaseImages rejects short-name Node/Nginx ARG de
   const result = checkFullyQualifiedExternalBaseImages(dockerfile);
   assert.equal(result.passed, false);
   assert.match(result.detail, /node:22\.23\.1-bookworm-slim/);
-  assert.match(result.detail, /nginx:1\.30\.6-alpine3\.24/);
+  assert.match(result.detail, /nginx:1\.30\.9-alpine3\.24/);
 });
 
 test("checkNoFloatingImageTags rejects an untagged image and accepts stage self-references", () => {

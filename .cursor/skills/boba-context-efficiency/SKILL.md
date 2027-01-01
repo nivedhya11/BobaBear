@@ -33,6 +33,10 @@ Prompts should include:
 - expected evidence
 - the working-tree fingerprint wherever existing provenance rules require it
 
+Eligible routine, reversible work on an already approved journey may use one short brief with
+outcome, scope, exclusions, proof and delivery authority. Point to existing decisions and tests.
+An issue cannot supply missing product approval.
+
 Prefer canonical paths to pasted docs.
 
 **CURRENT FIRST:** read `docs/platform/ROADMAP.md` and `docs/platform/STATE.md` for lifecycle authority.
@@ -45,7 +49,8 @@ For large authorities, metadata/version verification, targeted search, and relev
 
 ## Scope headings
 
-Implementation prompts must contain:
+Implementation prompts must contain semantic scope. The four headings remain required for
+consequential, R2, R3, product-visible, and otherwise non-eligible work:
 
 ```text
 MAY MODIFY
@@ -54,7 +59,8 @@ MUST NOT MODIFY
 EXPLICITLY OUT OF SCOPE
 ```
 
-Require semantic scope, not only file paths.
+An eligible short brief may state the same semantic scope through outcome, scope, exclusions,
+proof and delivery authority. Require semantic scope, not only file paths.
 
 ## Review-evidence packaging
 

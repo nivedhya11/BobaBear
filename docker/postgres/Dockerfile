@@ -19,10 +19,10 @@
 #   docker run --rm boba-bear-postgres:local pgbackrest version
 
 ARG POSTGRES_BASE_IMAGE=docker.io/library/postgres:18.4-trixie
-# Go 1.26.10 rebuilds gosu against the patched stdlib (CVE-2026-111943 crypto/x509;
-# prior pin 1.26.9 covered CVE-2026-78667/78669/97031).
-# Index digest verified 2026-10-21 via registry Docker-Content-Digest for tag 1.26.10-bookworm.
-ARG GOSU_GO_IMAGE=docker.io/library/golang:1.26.10-bookworm@sha256:fe3da92a5cb2881e4aa75e625cb0b7c50571632fb4cf340cbe53e6ccdcffdd51
+# Go 1.26.12 rebuilds gosu against the patched stdlib (CVE-2026-97044/97048/97049/97053;
+# prior pin 1.26.10 covered CVE-2026-111943).
+# Index digest verified 2027-01-01 via registry Docker-Content-Digest for tag 1.26.12-bookworm.
+ARG GOSU_GO_IMAGE=docker.io/library/golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0
 ARG GOSU_VERSION=1.19
 # Immutable content pin for tianon/gosu@1.19 (do not resolve mutable tags at build).
 ARG GOSU_GIT_SHA=6456aaa0f3c854d199d0f037f068eb97515b7513
@@ -60,11 +60,15 @@ COPY --from=gosu-builder /gosu /usr/local/bin/gosu
 RUN chmod 0755 /usr/local/bin/gosu \
   && gosu nobody true \
   && gosu version 2>&1 | grep -F "gosu version: ${GOSU_VERSION}" \
-  && gosu version 2>&1 | grep -F "go1.26.10"
+  && gosu version 2>&1 | grep -F "go1.26.12"
 
 # Apply available Debian security updates before installing build deps
 # (IMP-038 §15 Trivy image gate; unfixed CVEs use --ignore-unfixed).
-RUN apt-get update \
+# Changing DEBIAN_SECURITY_REFRESH rebuilds this layer so later published
+# Debian patches are applied without changing the pinned Postgres tag.
+ARG DEBIAN_SECURITY_REFRESH=2027-01-01
+RUN echo "debian-security-refresh=${DEBIAN_SECURITY_REFRESH}" \
+  && apt-get update \
   && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 

@@ -160,7 +160,7 @@ still has no HTTP API, and still has no business-domain table.
   are never named in a `COPY` instruction. Runtime/migration credentials reach a tooling container
   only via Compose `env_file` at `docker compose run` time.
 - **Never use a floating image tag.** `Dockerfile` and `compose.yaml` pin exact versions
-  (`node:22.23.1-bookworm-slim`, `nginx:1.30.6-alpine3.24`, `postgres:18.4-trixie`) — no `latest`, no
+  (`node:22.23.1-bookworm-slim`, `nginx:1.30.9-alpine3.24`, `postgres:18.4-trixie`) — no `latest`, no
   bare `node`/`nginx`/`postgres`. `npm run audit:docker` enforces this statically.
 - **Never expose the Docker socket or run a container privileged.** No service mounts
   `/var/run/docker.sock`, sets `privileged: true`, or uses `network_mode: host`.
@@ -311,14 +311,14 @@ idempotent (that is exactly what the idempotency store exists for).
 
 ## Better Auth persistence and sessions (IMP-008)
 
-`src/server/auth/` is a server-only, database-backed Better Auth 1.7.14 foundation with two fully
+`src/server/auth/` is a server-only, database-backed Better Auth 1.7.32 foundation with two fully
 isolated authentication realms — **customer** and **workforce**. A person may hold both a customer and
 a workforce identity; this slice deliberately does not link them, so the two realms never share a
 user, session, secret, or table. This is a persistence/session foundation only — no login UI, no HTTP
 route, no credentials flow, no roles/permissions, and no customer/employee profile data.
 
-- **Pinned exact versions:** `better-auth@1.7.14`, `@better-auth/drizzle-adapter@1.7.14`, and the
-  `auth` CLI at `1.7.14` — never a caret/tilde range, never `@latest`, never a beta or release candidate. `auth` is a
+- **Pinned exact versions:** `better-auth@1.7.32`, `@better-auth/drizzle-adapter@1.7.32`, and the
+  `auth` CLI at `1.7.32` — never a caret/tilde range, never `@latest`, never a beta or release candidate. `auth` is a
   devDependency (schema generation only); the other two are runtime dependencies.
 - **Realm constants** (`src/server/auth/shared/constants.ts`) are locked, technical constants, not
   environment configuration:
@@ -455,7 +455,7 @@ future work, not something to approximate or stub into this slice.
   `@latest`. No alternate phone-parsing library (`google-libphonenumber`, `phone`,
   `awesome-phonenumber`, …), SMS/OTP provider SDK (Twilio, MSG91, Exotel, SNS, …), or third-party
   HTTP framework (Express, Fastify, Koa, …) dependency exists; `better-auth` /
-  `@better-auth/drizzle-adapter` / `auth` stay pinned to `1.7.14`.
+  `@better-auth/drizzle-adapter` / `auth` stay pinned to `1.7.32`.
 - **India-only phone normalization** (`src/shared/customer-auth/phone.ts`) is the one authoritative
   place a phone string becomes a branded `E164IndianMobileNumber` — via `libphonenumber-js/mobile`,
   never a hand-rolled regular expression. `normalizeIndianMobileNumber` rejects anything not a
@@ -575,7 +575,7 @@ route) that authenticates workforce operators with email + password + mandatory 
 IMP-008's workforce realm. Authorization (roles/outlets/organizations) is explicitly out of scope —
 that is IMP-011.
 
-- **Pinned exact versions:** `better-auth@1.7.14`, `@better-auth/drizzle-adapter@1.7.14`, `auth@1.7.14`,
+- **Pinned exact versions:** `better-auth@1.7.32`, `@better-auth/drizzle-adapter@1.7.32`, `auth@1.7.32`,
   and client-side `qrcode@1.5.4` (local QR rendering of `otpauth://` URIs only — never an external QR
   service). No Admin/Organization/phone/SMS/magic-link/social/SSO/passkey plugins on the workforce
   realm; the customer `phoneNumber` plugin must never appear in workforce options.

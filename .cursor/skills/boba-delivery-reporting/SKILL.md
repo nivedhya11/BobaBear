@@ -15,8 +15,11 @@ Alignment remains mandatory before source mutation. A passing alignment gate is 
 
 Read [references/templates.md](references/templates.md) before emitting the report.
 
-- Ordinary R1 bounded engineering: compact alignment before mutation, and the compact completion report at session close.
-- R2, R3, product-visible delivery, architecture-sensitive work, or material conflict risk: full alignment before mutation, and the full session-close report at close.
+- Eligible routine, reversible work on an already approved journey: verify alignment once, keep that evidence with the task, and close with the short Founder summary.
+- Ordinary R1 bounded engineering that is not eligible for the short close: compact alignment before mutation, and the compact completion report at session close.
+- R2, R3, product-visible delivery, architecture-sensitive work, consequential change, or material conflict risk: full alignment before mutation, and the full session-close report at close.
+
+Do not repeat the same status block, risk explanation, or request for approval of a routine implementation choice. Keep full evidence for consequential changes and the existing independent review boundary.
 
 Prompt values must be verified against canonical documents rather than repeated from memory. When true, state explicitly: `PROMPT DEVIATIONS: NONE`.
 
