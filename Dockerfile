@@ -34,7 +34,7 @@
 # a Next.js server, and never touches PostgreSQL.
 
 ARG NODE_IMAGE=docker.io/library/node:22.23.1-bookworm-slim
-ARG NGINX_IMAGE=docker.io/library/nginx:1.30.6-alpine3.24
+ARG NGINX_IMAGE=docker.io/library/nginx:1.30.9-alpine3.24
 ARG BOBA_BUILD_SHA=unversioned-local
 
 # ── base ─────────────────────────────────────────────────────────────────
@@ -43,8 +43,12 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 # Apply available Debian security updates so Trivy image scans see patched
 # OS packages (IMP-038 §15). Unfixed CVEs are handled by --ignore-unfixed.
+# Changing DEBIAN_SECURITY_REFRESH rebuilds this layer so later published
+# Debian patches are applied without changing the pinned Node tag.
+ARG DEBIAN_SECURITY_REFRESH=2027-01-01
 USER root
-RUN apt-get update \
+RUN echo "debian-security-refresh=${DEBIAN_SECURITY_REFRESH}" \
+  && apt-get update \
   && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
   && rm -rf /var/lib/apt/lists/*
 
@@ -320,8 +324,12 @@ ARG NEXT_PUBLIC_GA_MEASUREMENT_ID=""
 LABEL org.opencontainers.image.revision=${BOBA_BUILD_SHA}
 
 USER root
-# Patch Alpine OS packages in the pinned nginx base (openssl/expat/util-linux).
-RUN apk upgrade --no-cache
+# Patch Alpine OS packages in the pinned nginx base (openssl/expat/util-linux/busybox).
+# Changing ALPINE_SECURITY_REFRESH rebuilds this layer so later published
+# Alpine patches are applied without changing the pinned Nginx tag.
+ARG ALPINE_SECURITY_REFRESH=2027-01-01
+RUN echo "alpine-security-refresh=${ALPINE_SECURITY_REFRESH}" \
+  && apk upgrade --no-cache
 
 RUN rm -f /etc/nginx/conf.d/default.conf
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf

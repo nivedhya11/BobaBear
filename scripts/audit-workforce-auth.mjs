@@ -12,7 +12,7 @@
  *
  * Checks performed:
  *   1. better-auth / @better-auth/drizzle-adapter / auth stay pinned to
- *      1.7.14; no third-party HTTP framework dependency.
+ *      1.7.32; no third-party HTTP framework dependency.
  *   2. No Better Auth catch-all / Next.js API route; workforce-auth never
  *      gets a published host port; Nginx proxies `/api/workforce-auth/`
  *      only (never `/health/*` or `/api/auth/workforce/*`).
@@ -48,7 +48,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"]);
 const TEST_FILE_SUFFIXES = [".test.ts", ".test.tsx", ".test.mjs", ".integration.test.ts"];
 
-const REQUIRED_BETTER_AUTH_VERSION = "1.7.14";
+const REQUIRED_BETTER_AUTH_VERSION = "1.7.32";
 
 const WORKFORCE_AUTH_SERVICE_DIR = "src/server/workforce-auth/";
 const SHARED_WORKFORCE_AUTH_DIR = "src/shared/workforce-auth/";
@@ -77,6 +77,67 @@ const PRIOR_MIGRATIONS = [
   "drizzle/0002_better_auth_foundation.sql",
   "drizzle/0003_customer_phone_otp_authentication.sql",
 ];
+/** Later accepted slices may add exactly these sealed migrations. Unknown
+ * extras, including a second file with a known prefix, remain findings. */
+export const ALLOWED_LATER_MIGRATIONS = Object.freeze([
+  "drizzle/0007_existing_menu_import.sql",
+  "drizzle/0008_assortment_operational_availability.sql",
+  "drizzle/0009_pricing_charges_tax.sql",
+  "drizzle/0010_promotions_coupons.sql",
+  "drizzle/0011_customer_profiles.sql",
+  "drizzle/0012_customer_addresses.sql",
+  "drizzle/0013_serviceability.sql",
+  "drizzle/0014_cart.sql",
+  "drizzle/0015_checkout.sql",
+  "drizzle/0016_payment.sql",
+  "drizzle/0017_order.sql",
+  "drizzle/0018_payment_provider_event_inbox.sql",
+  "drizzle/0019_refund.sql",
+  "drizzle/0020_financial_document.sql",
+  "drizzle/0021_financial_document_foundation_integrity.sql",
+  "drizzle/0022_financial_document_non_signature_compliance.sql",
+  "drizzle/0023_financial_document_signature_foundation.sql",
+  "drizzle/0024_financial_document_signature_hash_integrity.sql",
+  "drizzle/0025_financial_document_signed_artifact_storage.sql",
+  "drizzle/0026_financial_document_operator_attestation.sql",
+  "drizzle/0027_refund_statutory_decision.sql",
+  "drizzle/0028_refund_statutory_decision_bounded_authority.sql",
+  "drizzle/0029_refund_statutory_issuance_allocation.sql",
+  "drizzle/0030_cart_unit_sequence.sql",
+  "drizzle/0031_delivery.sql",
+  "drizzle/0032_delivery_permissions.sql",
+  "drizzle/0033_notifications.sql",
+  "drizzle/0034_meta_whatsapp_adapter.sql",
+  "drizzle/0035_serviceability_distance_policy.sql",
+  "drizzle/0036_outlet_delivery_fee_policy.sql",
+  "drizzle/0037_hesitant_scorpion.sql",
+  "drizzle/0038_cooing_anita_blake.sql",
+  "drizzle/0039_familiar_vin_gonzales.sql",
+  "drizzle/0040_curvy_tomas.sql",
+  "drizzle/0041_exotic_smasher.sql",
+  "drizzle/0042_imp038_step_up.sql",
+  "drizzle/0043_imp038_auth_abuse_turnstile.sql",
+  "drizzle/0044_imp036h_fulfilment_mode_pickup.sql",
+  "drizzle/0045_imp036i_scheduled_fulfilment_foundations.sql",
+  "drizzle/0046_imp036i_tranche4_cancellation_reminder.sql",
+  "drizzle/0047_imp036j_tranche1_commercial_persistence.sql",
+  "drizzle/0048_imp036j_tranche2_measurement_persistence.sql",
+  "drizzle/0049_imp036j_tranche7_immutable_publication.sql",
+]);
+const ALLOWED_LATER_MIGRATION_SET = new Set(ALLOWED_LATER_MIGRATIONS);
+
+/**
+ * @param {readonly string[]} files
+ * @returns {string[]}
+ */
+export function unexpectedLaterMigrations(files) {
+  return files.filter((rel) => {
+    const match = /^drizzle\/(\d{4})_.*\.sql$/.exec(rel);
+    if (!match) return false;
+    if (Number(match[1]) < 7) return false;
+    return !ALLOWED_LATER_MIGRATION_SET.has(rel);
+  });
+}
 
 const REQUIRED_SERVER_ONLY_ENTRY_POINTS = [
   `${WORKFORCE_AUTH_SERVICE_DIR}index.ts`,
@@ -437,37 +498,11 @@ function checkMigrationSurface(files) {
       `Expected exactly one IMP-010 migration under ${IMP010_MIGRATION_PREFIX}*.sql, found ${imp010.length}.`,
     );
   }
-  // Later slices may add exactly one migration each through 0016_payment.
-  const later = files.filter(
-    (rel) =>
-      (/^drizzle\/0016_.*\.sql$/.test(rel) && rel !== "drizzle/0016_payment.sql") ||
-      (/^drizzle\/0015_.*\.sql$/.test(rel) && rel !== "drizzle/0015_checkout.sql") ||
-      (/^drizzle\/0014_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0014_cart.sql") ||
-      (/^drizzle\/0013_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0013_serviceability.sql") ||
-      (/^drizzle\/0012_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0012_customer_addresses.sql") ||
-      (/^drizzle\/0011_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0011_customer_profiles.sql") ||
-      (/^drizzle\/0010_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0010_promotions_coupons.sql") ||
-      (/^drizzle\/0009_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0009_pricing_charges_tax.sql") ||
-      (/^drizzle\/0008_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0008_assortment_operational_availability.sql") ||
-      (/^drizzle\/0007_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0007_existing_menu_import.sql") ||
-      (/^drizzle\/0017_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0017_order.sql") ||
-      (/^drizzle\/0018_.*\.sql$/.test(rel) &&
-        rel !== "drizzle/0018_payment_provider_event_inbox.sql") ||
-      (/^drizzle\/0019_.*\.sql$/.test(rel) && rel !== "drizzle/0019_refund.sql") ||
-      /^drizzle\/0020_.*\.sql$/.test(rel),
-  );
+  // Later slices may add exactly the sealed migrations listed above.
+  const later = unexpectedLaterMigrations(files);
   if (later.length > 0) {
     findings.push(
-      `Unexpected migration(s) beyond allowed 0017_order tip: ${later.join(", ")}.`,
+      `Unexpected migration(s) beyond allowed 0049_imp036j_tranche7_immutable_publication tip: ${later.join(", ")}.`,
     );
   }
   const imp011 = files.filter((rel) => /^drizzle\/0005_[^/]+\.sql$/.test(rel));

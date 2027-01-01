@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  ALLOWED_LATER_MIGRATIONS,
   extractComposeServiceBlock,
   isOperatorCredentialImplementationPath,
   isWorkforceAuthServiceProductionPath,
@@ -10,6 +11,7 @@ import {
   packageJsonDeclaresForbiddenDependency,
   publicWorkforceOptionsDisableSignUp,
   rateLimitSchemaDeclaresForbiddenColumn,
+  unexpectedLaterMigrations,
 } from "./audit-workforce-auth.mjs";
 
 test("packageJsonDeclaresForbiddenDependency flags Express/Fastify and SMS SDKs", () => {
@@ -118,5 +120,33 @@ test("public vs operator signup flags are distinguished", () => {
       "disableSignUp: false,\n      autoSignIn: true,",
     ),
     false,
+  );
+});
+
+test("unexpectedLaterMigrations allows the sealed later migration set", () => {
+  assert.deepEqual(unexpectedLaterMigrations([...ALLOWED_LATER_MIGRATIONS]), []);
+  assert.equal(
+    ALLOWED_LATER_MIGRATIONS.includes("drizzle/0020_financial_document.sql"),
+    true,
+  );
+  assert.equal(
+    ALLOWED_LATER_MIGRATIONS.includes(
+      "drizzle/0049_imp036j_tranche7_immutable_publication.sql",
+    ),
+    true,
+  );
+});
+
+test("unexpectedLaterMigrations rejects unknown extras and a later tip", () => {
+  assert.deepEqual(
+    unexpectedLaterMigrations([
+      "drizzle/0020_financial_document.sql",
+      "drizzle/0020_unexpected_extra.sql",
+    ]),
+    ["drizzle/0020_unexpected_extra.sql"],
+  );
+  assert.deepEqual(
+    unexpectedLaterMigrations(["drizzle/0050_unapproved.sql"]),
+    ["drizzle/0050_unapproved.sql"],
   );
 });
