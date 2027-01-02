@@ -147,6 +147,8 @@ export function CheckoutClient(props: { brandId: string }) {
   const [cartActivationId, setCartActivationId] = useState<string | null>(null);
   const [couponDraft, setCouponDraft] = useState("");
   const [couponPending, setCouponPending] = useState(false);
+  const submittedReviewCouponCode = (): string =>
+    couponDraft.trim() || cart?.manualCouponCode?.trim() || "";
   const [couponStatusOverride, setCouponStatusOverride] = useState<
     ReturnType<typeof couponFieldStatusFromMutationFailure> | null
   >(null);
@@ -1602,7 +1604,7 @@ export function CheckoutClient(props: { brandId: string }) {
                   () =>
                     applyCartCoupon({
                       brandId,
-                      couponCode: couponDraft,
+                      couponCode: submittedReviewCouponCode(),
                       expectedRevision: cart.revision,
                       sourceCommandId: crypto.randomUUID(),
                       reviewSurfaceToken,
@@ -1670,7 +1672,7 @@ export function CheckoutClient(props: { brandId: string }) {
                   () =>
                     applyCartCoupon({
                       brandId,
-                      couponCode: couponDraft,
+                      couponCode: submittedReviewCouponCode(),
                       expectedRevision: cart.revision,
                       sourceCommandId: crypto.randomUUID(),
                       reviewSurfaceToken,
