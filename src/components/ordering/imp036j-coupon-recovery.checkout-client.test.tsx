@@ -391,4 +391,105 @@ describe("IMP-036J #384A CheckoutClient coupon mutation + rebase failure", () =>
     await waitFor(() => expect(applyCartCoupon).toHaveBeenCalled());
     expect(applyCartCoupon.mock.calls[0]?.[0]).toMatchObject({ couponCode: "TEST123" });
   });
+
+  it("retries the inherited Review coupon after Change fails without retyping", async () => {
+    const user = userEvent.setup();
+    const appliedCart = { ...cart, manualCouponCode: "TEST123" };
+    const appliedSnapshot = { ...snapshot, manualCouponCode: "TEST123" };
+    getActiveCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          activeSnapshot: appliedSnapshot,
+        },
+      },
+    });
+    getActiveCart.mockResolvedValue({
+      ok: true,
+      data: { cart: appliedCart },
+    });
+    render(<CheckoutClient brandId={catalog.brandId} />);
+    await waitFor(() => expect(screen.getByTestId("payment-back-to-review")).toBeInTheDocument());
+    await user.click(screen.getByTestId("payment-back-to-review"));
+    await waitFor(() => expect(screen.getByTestId("checkout-review")).toBeInTheDocument());
+    expect(screen.getByTestId("coupon-input")).toHaveValue("TEST123");
+    expect(screen.getByTestId("coupon-change")).toBeInTheDocument();
+    expect(screen.getByTestId("coupon-remove")).toBeInTheDocument();
+    expect(screen.getByTestId("price-summary-total")).toHaveTextContent("₹239.00");
+    expect(screen.getByTestId("continue-to-payment")).not.toBeDisabled();
+
+    applyCartCoupon.mockResolvedValueOnce({ ok: false, code: "NETWORK_ERROR", status: 0 });
+    await user.click(screen.getByTestId("coupon-change"));
+    await waitFor(() => expect(applyCartCoupon).toHaveBeenCalledTimes(1));
+    expect(applyCartCoupon.mock.calls[0]?.[0]).toMatchObject({ couponCode: "TEST123" });
+    await waitFor(() => {
+      expect(screen.getByTestId("coupon-result")).toHaveTextContent(IMP036J_COPY.RETRY);
+    });
+    expect(screen.getByTestId("coupon-retry")).toBeInTheDocument();
+    expect(screen.getByTestId("coupon-input")).toHaveValue("TEST123");
+    expect(screen.getByTestId("coupon-remove")).toBeInTheDocument();
+    expect(screen.getByTestId("price-summary-total")).toHaveTextContent("₹239.00");
+    expect(screen.getByTestId("continue-to-payment")).not.toBeDisabled();
+    expect(removeCartCoupon).not.toHaveBeenCalled();
+
+    applyCartCoupon.mockResolvedValueOnce({
+      ok: true,
+      data: { cart: { ...appliedCart, revision: "3" } },
+    });
+    startCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          id: "chk-2",
+          revision: "1",
+          status: "DRAFT",
+          activeSnapshot: null,
+          activeSnapshotId: null,
+        },
+      },
+    });
+    evaluateCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: { ...readyCheckout, id: "chk-2", revision: "2" },
+        snapshot: {
+          ...appliedSnapshot,
+          checkoutId: "chk-2",
+          sourceCartRevision: "3",
+        },
+        quote: {
+          commercialExplanation: {
+            couponPresentationClass: "COUPON_APPLIED",
+            merchandiseOrOrderSavingPaise: "0",
+            deliverySavingPaise: "0",
+            totalSavedPaise: "0",
+            grandTotalPaise: "23900",
+            thresholdProgress: null,
+            complimentary: null,
+            submittedCouponResult: {
+              status: "APPLIED",
+              reasonCode: "APPLIED",
+              canonicalCode: "TEST123",
+            },
+          },
+        },
+      },
+    });
+    await user.click(screen.getByTestId("coupon-retry"));
+    await waitFor(() => expect(applyCartCoupon).toHaveBeenCalledTimes(2));
+    expect(applyCartCoupon.mock.calls[1]?.[0]).toMatchObject({ couponCode: "TEST123" });
+    expect(removeCartCoupon).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.getByTestId("coupon-result")).toHaveTextContent(IMP036J_COPY.APPLIED_COUPON);
+    });
+    expect(screen.queryByTestId("coupon-retry")).not.toBeInTheDocument();
+    expect(screen.queryByText(IMP036J_COPY.RETRY)).not.toBeInTheDocument();
+    expect(screen.getByTestId("coupon-input")).toHaveValue("TEST123");
+    expect(screen.getByTestId("coupon-change")).toBeInTheDocument();
+    expect(screen.getByTestId("coupon-remove")).toBeInTheDocument();
+    expect(screen.getByTestId("price-summary-total")).toHaveTextContent("₹239.00");
+    expect(screen.getByTestId("continue-to-payment")).not.toBeDisabled();
+  });
 });
