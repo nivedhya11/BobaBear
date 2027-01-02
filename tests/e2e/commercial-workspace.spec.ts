@@ -450,7 +450,6 @@ async function runFullCommercialJourney(
   const retireDialog = page.getByTestId("consequence-review-dialog");
   await expect(retireDialog.getByText("Retire this offer?")).toBeVisible();
   const cancel = retireDialog.getByRole("button", { name: "Cancel" });
-  await cancel.focus();
   await expect(cancel).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(retireDialog).toHaveCount(0);

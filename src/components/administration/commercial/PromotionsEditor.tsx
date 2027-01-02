@@ -1570,6 +1570,12 @@ export function PromotionsEditor(props: PromotionsEditorProps) {
             : "Confirm effect"
         }
         cancelLabel={COPY_CANCEL}
+        initialFocus={
+          (review?.kind === "promotion" && review.proposedStatus === "retired") ||
+          (review?.kind === "coupon" && review.couponAction === "retire")
+            ? "cancel"
+            : "primary"
+        }
         onCancel={() => {
           if (reviewBusy) return;
           const retiring = review?.kind === "promotion" && review.proposedStatus === "retired";

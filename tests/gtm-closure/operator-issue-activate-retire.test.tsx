@@ -91,6 +91,7 @@ describe("operator coupon issue, activate, and retire", () => {
         revisionValue="3"
         confirmLabel={COPY_RETIRE_CONFIRM}
         cancelLabel={COPY_CANCEL}
+        initialFocus="cancel"
         onCancel={onCancel}
         onConfirm={onConfirm}
       />,
@@ -99,6 +100,7 @@ describe("operator coupon issue, activate, and retire", () => {
     expect(screen.getByRole("dialog", { name: COPY_RETIRE_TITLE })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: COPY_RETIRE_CONFIRM })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: COPY_CANCEL })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: COPY_CANCEL })).toHaveFocus();
 
     await user.click(screen.getByRole("button", { name: COPY_CANCEL }));
     expect(onCancel).toHaveBeenCalledOnce();
@@ -125,6 +127,7 @@ describe("operator coupon issue, activate, and retire", () => {
         revisionValue="3"
         confirmLabel={COPY_RETIRE_CONFIRM}
         cancelLabel={COPY_CANCEL}
+        initialFocus="cancel"
         onCancel={onCancel}
         onConfirm={onConfirm}
       />,

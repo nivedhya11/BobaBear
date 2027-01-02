@@ -24,6 +24,8 @@ export type ConsequenceReviewDialogProps = Readonly<{
   error?: string | null;
   confirmLabel?: string;
   cancelLabel?: string;
+  /** Retire confirmations start on Cancel. Other lifecycle reviews keep Confirm. */
+  initialFocus?: "primary" | "cancel";
   onCancel: () => void;
   onConfirm: () => void;
 }>;
@@ -50,7 +52,9 @@ export function ConsequenceReviewDialog(props: ConsequenceReviewDialogProps) {
       Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
     const initial = focusables();
     const preferred =
-      initial.find((el) => el.getAttribute("data-dialog-primary") === "true") ?? initial[0];
+      initial.find((el) => el.getAttribute("data-dialog-cancel") === "true") ??
+      initial.find((el) => el.getAttribute("data-dialog-primary") === "true") ??
+      initial[0];
     preferred?.focus();
 
     const onKey = (event: KeyboardEvent) => {
@@ -177,6 +181,7 @@ export function ConsequenceReviewDialog(props: ConsequenceReviewDialogProps) {
             type="button"
             variant="outline"
             disabled={props.busy}
+            data-dialog-cancel={props.initialFocus === "cancel" ? "true" : undefined}
             className={cn(enterpriseFocusRingClass)}
             onClick={props.onCancel}
           >
@@ -187,7 +192,7 @@ export function ConsequenceReviewDialog(props: ConsequenceReviewDialogProps) {
             variant="primary"
             disabled={props.busy || blocked}
             aria-busy={props.busy}
-            data-dialog-primary="true"
+            data-dialog-primary={props.initialFocus === "cancel" ? undefined : "true"}
             className={cn(enterpriseFocusRingClass)}
             onClick={props.onConfirm}
           >
