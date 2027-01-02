@@ -340,4 +340,55 @@ describe("IMP-036J #384A CheckoutClient coupon mutation + rebase failure", () =>
     await waitFor(() => expect(removeCartCoupon).toHaveBeenCalledTimes(2));
     expect(applyCartCoupon).not.toHaveBeenCalled();
   });
+
+  it("submits the inherited Review coupon when Change is used without retyping", async () => {
+    const user = userEvent.setup();
+    getActiveCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          activeSnapshot: { ...snapshot, manualCouponCode: "TEST123" },
+        },
+      },
+    });
+    getActiveCart.mockResolvedValue({
+      ok: true,
+      data: { cart: { ...cart, manualCouponCode: "TEST123" } },
+    });
+    applyCartCoupon.mockResolvedValue({
+      ok: true,
+      data: { cart: { ...cart, revision: "3", manualCouponCode: "TEST123" } },
+    });
+    startCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          id: "chk-2",
+          revision: "1",
+          status: "DRAFT",
+          activeSnapshot: null,
+          activeSnapshotId: null,
+        },
+      },
+    });
+    evaluateCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: { ...readyCheckout, id: "chk-2", revision: "2" },
+        snapshot: { ...snapshot, checkoutId: "chk-2", manualCouponCode: "TEST123" },
+        quote: {},
+      },
+    });
+    render(<CheckoutClient brandId={catalog.brandId} />);
+    await waitFor(() => expect(screen.getByTestId("payment-back-to-review")).toBeInTheDocument());
+    await user.click(screen.getByTestId("payment-back-to-review"));
+    await waitFor(() => expect(screen.getByTestId("checkout-review")).toBeInTheDocument());
+    expect(screen.getByTestId("coupon-input")).toHaveValue("TEST123");
+
+    await user.click(screen.getByTestId("coupon-change"));
+    await waitFor(() => expect(applyCartCoupon).toHaveBeenCalled());
+    expect(applyCartCoupon.mock.calls[0]?.[0]).toMatchObject({ couponCode: "TEST123" });
+  });
 });
