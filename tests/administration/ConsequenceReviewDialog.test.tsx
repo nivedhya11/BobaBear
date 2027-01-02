@@ -64,4 +64,22 @@ describe("ConsequenceReviewDialog", () => {
     expect(screen.getByText("Cannot proceed")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm effect" })).toBeDisabled();
   });
+
+  it("keeps initial focus on Confirm for a non-retire review", () => {
+    render(<ConsequenceReviewDialog {...baseProps} />);
+    expect(screen.getByRole("button", { name: "Confirm effect" })).toHaveFocus();
+  });
+
+  it("starts retire confirmation on Cancel", () => {
+    render(
+      <ConsequenceReviewDialog
+        {...baseProps}
+        title="Retire this offer?"
+        confirmLabel="Retire offer"
+        initialFocus="cancel"
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Retire offer" })).not.toHaveFocus();
+  });
 });
