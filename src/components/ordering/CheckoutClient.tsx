@@ -156,6 +156,7 @@ export function CheckoutClient(props: { brandId: string }) {
     "apply" | "change" | "remove" | "retry" | null
   >(null);
   const [couponFocusActionToken, setCouponFocusActionToken] = useState(0);
+  const lastCouponActionRef = useRef<"apply" | "change" | "remove">("apply");
   const [staleRecovery, setStaleRecovery] = useState<StaleRecoveryPresentation | null>(
     null,
   );
@@ -546,6 +547,7 @@ export function CheckoutClient(props: { brandId: string }) {
     action: "apply" | "change" | "remove" | "retry",
   ): Promise<void> {
     if (!cart || couponPending) return;
+    if (action !== "retry") lastCouponActionRef.current = action;
     // A review mutation owns focus from here. The carried-coupon effect must
     // not move focus back to a preserved successful result after a failure.
     carriedCouponResultFocusRef.current = true;
@@ -1651,6 +1653,19 @@ export function CheckoutClient(props: { brandId: string }) {
               retryVisible={couponStatusOverride?.retryVisible}
               onRetry={() => {
                 if (!cart) return;
+                if (lastCouponActionRef.current === "remove") {
+                  void mutateReviewCoupon(
+                    () =>
+                      removeCartCoupon({
+                        brandId,
+                        expectedRevision: cart.revision,
+                        sourceCommandId: crypto.randomUUID(),
+                        reviewSurfaceToken,
+                      }),
+                    "retry",
+                  );
+                  return;
+                }
                 void mutateReviewCoupon(
                   () =>
                     applyCartCoupon({

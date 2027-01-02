@@ -434,6 +434,9 @@ jobs:
       - name: Payment tests
         run: npm run test:payment
 
+      - name: Payment promotion tests
+        run: npm run test:payment-promotions
+
       - name: Order tests
         run: npm run test:order
 

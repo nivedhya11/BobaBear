@@ -610,9 +610,13 @@ test("cart and review share one code, replace drops the previous code, and a dro
   expect(await componentAmount(page, "ORDER_SAVING")).toBe("2000");
   expect(await review.getByTestId("price-summary-total").getAttribute("data-offer-amount")).toBe(payable);
   await expect(review.getByText(IMP036J_COPY.APPLIED_COUPON)).toHaveCount(1);
+  await review.getByTestId("coupon-retry").click();
+  await expect(review.getByTestId("coupon-result")).toContainText(IMP036J_COPY.RETRY, { timeout: 20_000 });
+  await expect(review.getByText(IMP036J_COPY.APPLIED_COUPON)).toHaveCount(1);
+  expect(await review.getByTestId("price-summary-total").getAttribute("data-offer-amount")).toBe(payable);
   await shot(page, testInfo, "ac-002-10-retry");
   await page.unroute("**/api/v1/cart/coupon/remove");
-  await review.getByTestId("coupon-remove").click();
+  await review.getByTestId("coupon-retry").click();
   await expect(review.getByTestId("coupon-apply")).toBeVisible({ timeout: 20_000 });
   expect(await componentAmount(page, "ORDER_SAVING")).toBeNull();
 });

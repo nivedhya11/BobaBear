@@ -31,10 +31,10 @@
     "note": "Protected evidence and generated reports are never classified as executable test source."
   },
   "counts": {
-    "trackedPathsConsidered": 2494,
-    "executableTestFiles": 591,
-    "sourceTestFiles": 169,
-    "testsTreeExecutableFiles": 302,
+    "trackedPathsConsidered": 2497,
+    "executableTestFiles": 594,
+    "sourceTestFiles": 170,
+    "testsTreeExecutableFiles": 304,
     "scriptTestFiles": 120,
     "playwrightSpecs": 15,
     "vitestConfigs": 2,
@@ -47,7 +47,7 @@
     "packageCoverageCommands": 1,
     "packageInventoryCommands": 2,
     "ciWorkflowFiles": 5,
-    "ciValidationSteps": 138,
+    "ciValidationSteps": 139,
     "protectedEvidenceTrackedFiles": 3,
     "archiveTrackedFiles": 92
   },
@@ -91,6 +91,7 @@
     "src/components/ordering/ReconcileConflictDialog.test.tsx",
     "src/components/ordering/availability-377-recovery.test.tsx",
     "src/components/ordering/cart-changed-recovery-presentation.test.ts",
+    "src/components/ordering/cart-coupon-recovery.test.tsx",
     "src/components/ordering/cart-presentation.test.ts",
     "src/components/ordering/checkout-snapshot-presentation.test.ts",
     "src/components/ordering/checkout-unavailable-item-presentation.test.tsx",
@@ -268,6 +269,7 @@
     "tests/administration/imp036g-proofs.integration.test.ts",
     "tests/administration/portal-session.integration.test.ts",
     "tests/administration/promotion-create-identifier-validation.integration.test.ts",
+    "tests/administration/promotion-create-repeat.http.integration.test.ts",
     "tests/administration/promotion-readiness.test.ts",
     "tests/assortment-availability/assortment-consequence-preview.test.ts",
     "tests/assortment-availability/assortment-revision-concurrency.test.ts",
@@ -319,6 +321,7 @@
     "tests/customer-addresses/domain.test.ts",
     "tests/customer-auth/http.integration.test.ts",
     "tests/customer-auth/trusted-identity.integration.test.ts",
+    "tests/customer-commerce/checkout-state-conflict-repeat.http.integration.test.ts",
     "tests/customer-commerce/financial-document.http.integration.test.ts",
     "tests/customer-commerce/gtm-commerce-regression.http.integration.test.ts",
     "tests/customer-commerce/guest-auth-cart-continuity.http.integration.test.ts",
@@ -977,13 +980,13 @@
     "test:customer-address-security": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-address-security",
     "test:customer-addresses": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-addresses",
     "test:customer-auth:http": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-auth/http.integration.test.ts tests/customer-auth/trusted-identity.integration.test.ts",
-    "test:customer-commerce:http": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-commerce/http.integration.test.ts tests/customer-commerce/scheduled-http.tranche3.integration.test.ts tests/customer-commerce/gtm-commerce-regression.http.integration.test.ts tests/customer-commerce/guest-auth-cart-continuity.http.integration.test.ts",
+    "test:customer-commerce:http": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-commerce/http.integration.test.ts tests/customer-commerce/scheduled-http.tranche3.integration.test.ts tests/customer-commerce/gtm-commerce-regression.http.integration.test.ts tests/customer-commerce/guest-auth-cart-continuity.http.integration.test.ts tests/customer-commerce/checkout-state-conflict-repeat.http.integration.test.ts",
     "test:customer-profile-auth-integration": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-profile-auth-integration",
     "test:customer-profile-security": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-profile-security",
     "test:customer-profiles": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/customer-profiles",
     "test:database": "node scripts/run-vitest.mjs run --config vitest.database.config.mts",
     "test:database:access-control": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/database/access-control.integration.test.ts",
-    "test:database:administration": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/administration/admin-http.integration.test.ts tests/administration/admin-step-up-http.integration.test.ts tests/administration/imp036g-proofs.integration.test.ts tests/administration/admin-catalog-http.integration.test.ts tests/administration/admin-catalog-http-customer-truth.integration.test.ts tests/administration/admin-menu-http.integration.test.ts tests/administration/admin-assortment-http.integration.test.ts tests/administration/admin-pricing-http.integration.test.ts tests/administration/admin-promotions-http.integration.test.ts tests/administration/admin-tariff-http.integration.test.ts tests/administration/admin-commercial-http.integration.test.ts tests/administration/admin-brand-policy-http.tranche3.integration.test.ts",
+    "test:database:administration": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/administration/admin-http.integration.test.ts tests/administration/admin-step-up-http.integration.test.ts tests/administration/imp036g-proofs.integration.test.ts tests/administration/admin-catalog-http.integration.test.ts tests/administration/admin-catalog-http-customer-truth.integration.test.ts tests/administration/admin-menu-http.integration.test.ts tests/administration/admin-assortment-http.integration.test.ts tests/administration/admin-pricing-http.integration.test.ts tests/administration/admin-promotions-http.integration.test.ts tests/administration/admin-tariff-http.integration.test.ts tests/administration/admin-commercial-http.integration.test.ts tests/administration/admin-brand-policy-http.tranche3.integration.test.ts tests/administration/promotion-create-repeat.http.integration.test.ts",
     "test:database:assortment-availability": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/database/assortment-availability.integration.test.ts",
     "test:database:auth-foundation": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/database/auth-foundation.integration.test.ts",
     "test:database:cart": "node scripts/run-vitest.mjs run --config vitest.database.config.mts tests/database/cart.integration.test.ts",
@@ -1354,6 +1357,10 @@
         {
           "name": "Payment tests",
           "run": "npm run test:payment"
+        },
+        {
+          "name": "Payment promotion tests",
+          "run": "npm run test:payment-promotions"
         },
         {
           "name": "Order tests",
@@ -4471,6 +4478,25 @@
       "ciInclusion": "YES",
       "test1Layers": [
         "1-unit",
+        "9-recovery-idempotency"
+      ],
+      "classificationConfidence": "HEURISTIC"
+    },
+    {
+      "path": "src/components/ordering/cart-coupon-recovery.test.tsx",
+      "runner": "vitest",
+      "domain": "components/ordering",
+      "testType": "component-or-tsx",
+      "dbRequired": "NO",
+      "browserRequired": "NO",
+      "externalProviderSubstitute": "UNKNOWN",
+      "packageCommands": [
+        "test",
+        "test:coverage"
+      ],
+      "ciInclusion": "YES",
+      "test1Layers": [
+        "2-component",
         "9-recovery-idempotency"
       ],
       "classificationConfidence": "HEURISTIC"
@@ -7778,6 +7804,26 @@
       "classificationConfidence": "HEURISTIC"
     },
     {
+      "path": "tests/administration/promotion-create-repeat.http.integration.test.ts",
+      "runner": "vitest",
+      "domain": "administration",
+      "testType": "integration",
+      "dbRequired": "YES",
+      "browserRequired": "NO",
+      "externalProviderSubstitute": "UNKNOWN",
+      "packageCommands": [
+        "test:administration",
+        "test:database:administration"
+      ],
+      "ciInclusion": "YES",
+      "test1Layers": [
+        "4-integration",
+        "5-database-integration",
+        "6-http-api-contract"
+      ],
+      "classificationConfidence": "HEURISTIC"
+    },
+    {
       "path": "tests/administration/promotion-readiness.test.ts",
       "runner": "vitest",
       "domain": "administration",
@@ -8663,6 +8709,25 @@
       "test1Layers": [
         "4-integration",
         "5-database-integration"
+      ],
+      "classificationConfidence": "HEURISTIC"
+    },
+    {
+      "path": "tests/customer-commerce/checkout-state-conflict-repeat.http.integration.test.ts",
+      "runner": "vitest",
+      "domain": "customer-commerce",
+      "testType": "integration",
+      "dbRequired": "YES",
+      "browserRequired": "NO",
+      "externalProviderSubstitute": "UNKNOWN",
+      "packageCommands": [
+        "test:customer-commerce:http"
+      ],
+      "ciInclusion": "YES",
+      "test1Layers": [
+        "4-integration",
+        "5-database-integration",
+        "6-http-api-contract"
       ],
       "classificationConfidence": "HEURISTIC"
     },
@@ -11303,7 +11368,7 @@
       "packageCommands": [
         "test:payment-promotions"
       ],
-      "ciInclusion": "NO",
+      "ciInclusion": "YES",
       "test1Layers": [
         "1-unit"
       ],
