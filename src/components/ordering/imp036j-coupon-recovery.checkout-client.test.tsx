@@ -281,4 +281,63 @@ describe("IMP-036J #384A CheckoutClient coupon mutation + rebase failure", () =>
     expect(screen.getByTestId("coupon-input")).toHaveValue("TEST123");
     expect(screen.getByTestId("continue-to-payment")).toBeDisabled();
   });
+
+  it("retries Remove, not Apply, after a failed Review remove", async () => {
+    const user = userEvent.setup();
+    getActiveCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          activeSnapshot: { ...snapshot, manualCouponCode: "TEST123" },
+        },
+      },
+    });
+    getActiveCart.mockResolvedValue({
+      ok: true,
+      data: { cart: { ...cart, manualCouponCode: "TEST123" } },
+    });
+    render(<CheckoutClient brandId={catalog.brandId} />);
+    await waitFor(() => expect(screen.getByTestId("payment-back-to-review")).toBeInTheDocument());
+    await user.click(screen.getByTestId("payment-back-to-review"));
+    await waitFor(() => expect(screen.getByTestId("checkout-review")).toBeInTheDocument());
+
+    removeCartCoupon.mockResolvedValue({ ok: false, code: "NETWORK_ERROR", status: 0 });
+    await user.click(screen.getByTestId("coupon-remove"));
+    await waitFor(() => {
+      expect(screen.getByTestId("coupon-retry")).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("coupon-remove")).toHaveFocus();
+    });
+
+    removeCartCoupon.mockResolvedValue({
+      ok: true,
+      data: { cart: { ...cart, revision: "3", manualCouponCode: null } },
+    });
+    startCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: {
+          ...readyCheckout,
+          id: "chk-2",
+          revision: "1",
+          status: "DRAFT",
+          activeSnapshot: null,
+          activeSnapshotId: null,
+        },
+      },
+    });
+    evaluateCheckout.mockResolvedValue({
+      ok: true,
+      data: {
+        checkout: { ...readyCheckout, id: "chk-2", revision: "2" },
+        snapshot: { ...snapshot, checkoutId: "chk-2", manualCouponCode: null },
+        quote: {},
+      },
+    });
+    await user.click(screen.getByTestId("coupon-retry"));
+    await waitFor(() => expect(removeCartCoupon).toHaveBeenCalledTimes(2));
+    expect(applyCartCoupon).not.toHaveBeenCalled();
+  });
 });

@@ -280,23 +280,23 @@ describe("IMP-022 payment promotions", () => {
         cartB.id,
         addressB.id,
       );
-      await expect(
-        startPayment(
-          h.persistence,
-          h.actors.customerB,
-          {
-            checkoutId: readyB.checkoutId,
-            expectedCheckoutRevision: readyB.revision,
-            paymentMethodIntent: "upi",
-            idempotencyKey: newIdempotencyKey("b"),
-          },
-          paymentOpts(createFakePaymentProvider({ defaultOutcome: "pending" })),
-        ),
-      ).rejects.toMatchObject({
-        code: "PAYMENT_PROMOTION_CAPACITY_UNAVAILABLE",
+      // IMP-036J quote-time caps: a RESERVED last slot makes the later
+      // evaluation globally exhausted. Cart intent remains; the snapshot
+      // seals no coupon benefit, so Payment has no claim to refuse.
+      expect(readyB.grandTotalPaise).toBeGreaterThan(ready.grandTotalPaise);
+      await h.persistence.withContext(async (ctx) => {
+        const cartCode = await ctx.db.execute(sql`
+          select manual_coupon_code from app.carts where id = ${cartB.id}::uuid
+        `);
+        expect(cartCode.rows[0]?.manual_coupon_code).toBe(coupon.canonicalCode);
+        const sealed = await ctx.db.execute(sql`
+          select manual_coupon_code, promotion_discount_paise::text as discount
+          from app.checkout_snapshots where id = ${readyB.snapshotId}::uuid
+        `);
+        expect(sealed.rows[0]?.manual_coupon_code).toBeNull();
+        expect(sealed.rows[0]?.discount).toBe("0");
       });
-
-      // Fail A → RELEASED frees capacity.
+      // Fail A → RELEASED frees capacity. B must re-evaluate to receive it.
       await verifyAndProcessWebhook(
         h.persistence,
         provider,
@@ -308,18 +308,31 @@ describe("IMP-022 payment promotions", () => {
         paymentOpts(provider),
       );
 
-      const bStart = await startPayment(
+      const restoredB = await evaluateCheckout(
         h.persistence,
         h.actors.customerB,
         {
           checkoutId: readyB.checkoutId,
           expectedCheckoutRevision: readyB.revision,
+        },
+        { clock: paymentOpts(createFakePaymentProvider()).clock, policy: CHECKOUT_POLICY },
+      );
+      expect(restoredB.snapshot.manualCouponCode).toBe(coupon.canonicalCode);
+      expect(restoredB.snapshot.promotionDiscountPaise).toBeGreaterThan(BigInt(0));
+
+      const bStart = await startPayment(
+        h.persistence,
+        h.actors.customerB,
+        {
+          checkoutId: restoredB.checkout.id,
+          expectedCheckoutRevision: restoredB.checkout.revision,
           paymentMethodIntent: "upi",
           idempotencyKey: newIdempotencyKey("b2"),
         },
         paymentOpts(createFakePaymentProvider({ defaultOutcome: "pending" })),
       );
       expect(bStart.payment.status).toBe("PROCESSING");
+      expect(bStart.payment.expectedAmountPaise).toBe(restoredB.snapshot.grandTotalPaise);
     });
   });
 

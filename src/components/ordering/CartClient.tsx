@@ -95,6 +95,11 @@ export function CartClient(props: { brandId: string }) {
   >(null);
   const [couponFocusInputToken, setCouponFocusInputToken] = useState(0);
   const [couponFocusResultToken, setCouponFocusResultToken] = useState(0);
+  const [couponFocusAction, setCouponFocusAction] = useState<
+    "apply" | "change" | "remove" | "retry" | null
+  >(null);
+  const [couponFocusActionToken, setCouponFocusActionToken] = useState(0);
+  const lastCouponActionRef = useRef<"apply" | "change" | "remove">("apply");
   const [activeCheckout, setActiveCheckout] = useState<CommerceCheckout | null>(null);
   const [observationRoot, setObservationRoot] = useState<"narrow" | "desktop" | null>(null);
   const [offerDropped, setOfferDropped] = useState(false);
@@ -329,10 +334,26 @@ export function CartClient(props: { brandId: string }) {
   const checkoutBlocked = isCartCheckoutBlocked(evaluation);
   const lineProblems = presentCartLineProblems(evaluation, cart?.revision, linePresentations);
 
+  function focusCouponRecovery(
+    status: ReturnType<typeof couponFieldStatusFromMutationFailure>,
+    action: "apply" | "change" | "remove" | "retry",
+  ): void {
+    if (status.invalid) {
+      setCouponFocusInputToken((token) => token + 1);
+      return;
+    }
+    if (status.retryVisible) {
+      setCouponFocusAction(action);
+      setCouponFocusActionToken((token) => token + 1);
+    }
+  }
+
   async function mutateCoupon(
     work: () => Promise<{ ok: true; data: { cart: CommerceCart } } | { ok: false; code: string }>,
+    action: "apply" | "change" | "remove" | "retry",
   ): Promise<void> {
     if (!cart || couponPending) return;
+    if (action !== "retry") lastCouponActionRef.current = action;
     setCouponPending(true);
     setCouponStatusOverride(null);
     const previousCart = cart;
@@ -346,7 +367,7 @@ export function CartClient(props: { brandId: string }) {
         setCart(previousCart);
         setCouponDraft(previousDraft);
       }
-      if (status.invalid) setCouponFocusInputToken((token) => token + 1);
+      focusCouponRecovery(status, action);
       return;
     }
     setCouponDraft(result.data.cart.manualCouponCode ?? "");
@@ -356,24 +377,54 @@ export function CartClient(props: { brandId: string }) {
 
   async function handleApplyCoupon(): Promise<void> {
     if (!cart) return;
-    await mutateCoupon(() =>
-      applyCartCoupon({
-        brandId,
-        couponCode: couponDraft,
-        expectedRevision: cart.revision,
-        sourceCommandId: crypto.randomUUID(),
-      }),
+    await mutateCoupon(
+      () =>
+        applyCartCoupon({
+          brandId,
+          couponCode: couponDraft,
+          expectedRevision: cart.revision,
+          sourceCommandId: crypto.randomUUID(),
+        }),
+      cart.manualCouponCode ? "change" : "apply",
     );
   }
 
   async function handleRemoveCoupon(): Promise<void> {
     if (!cart) return;
-    await mutateCoupon(() =>
-      removeCartCoupon({
-        brandId,
-        expectedRevision: cart.revision,
-        sourceCommandId: crypto.randomUUID(),
-      }),
+    await mutateCoupon(
+      () =>
+        removeCartCoupon({
+          brandId,
+          expectedRevision: cart.revision,
+          sourceCommandId: crypto.randomUUID(),
+        }),
+      "remove",
+    );
+  }
+
+  async function handleRetryCoupon(): Promise<void> {
+    if (!cart) return;
+    if (lastCouponActionRef.current === "remove") {
+      await mutateCoupon(
+        () =>
+          removeCartCoupon({
+            brandId,
+            expectedRevision: cart.revision,
+            sourceCommandId: crypto.randomUUID(),
+          }),
+        "retry",
+      );
+      return;
+    }
+    await mutateCoupon(
+      () =>
+        applyCartCoupon({
+          brandId,
+          couponCode: couponDraft,
+          expectedRevision: cart.revision,
+          sourceCommandId: crypto.randomUUID(),
+        }),
+      "retry",
     );
   }
 
@@ -693,10 +744,12 @@ export function CartClient(props: { brandId: string }) {
               statusTone={couponStatus?.tone ?? null}
               invalid={couponStatus?.invalid}
               retryVisible={couponStatus?.retryVisible}
-              onRetry={() => void handleApplyCoupon()}
+              onRetry={() => void handleRetryCoupon()}
               showSignIn={couponStatus?.showSignIn}
               returnPath="/order/cart/"
               focusInputToken={couponFocusInputToken || null}
+              focusAction={couponFocusAction}
+              focusActionToken={couponFocusActionToken || null}
               focusResultToken={couponFocusResultToken || null}
             />
           </div>
@@ -754,10 +807,12 @@ export function CartClient(props: { brandId: string }) {
                 statusTone={couponStatus?.tone ?? null}
                 invalid={couponStatus?.invalid}
                 retryVisible={couponStatus?.retryVisible}
-                onRetry={() => void handleApplyCoupon()}
+                onRetry={() => void handleRetryCoupon()}
                 showSignIn={couponStatus?.showSignIn}
                 returnPath="/order/cart/"
                 focusInputToken={couponFocusInputToken || null}
+                focusAction={couponFocusAction}
+                focusActionToken={couponFocusActionToken || null}
                 focusResultToken={couponFocusResultToken || null}
               />
             </div>

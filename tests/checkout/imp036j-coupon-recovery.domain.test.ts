@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 
-import { applyCartCoupon, type CustomerActor } from "../../src/server/cart";
+import { applyCartCoupon, removeCartCoupon, type CustomerActor } from "../../src/server/cart";
 import {
   evaluateCheckout,
   prepareCheckoutForPayment,
@@ -626,11 +626,49 @@ describe("IMP-036J #383 delivery/pickup coupon recovery", () => {
       const still = await persistence.withContext(async (ctx) => {
         const { sql } = await import("drizzle-orm");
         const r = await ctx.db.execute(sql`
-          select manual_coupon_code from app.carts where id = ${cartId}::uuid
+          select manual_coupon_code, revision::text as revision
+          from app.carts where id = ${cartId}::uuid
         `);
-        return r.rows[0]?.manual_coupon_code as string | null;
+        return {
+          code: r.rows[0]?.manual_coupon_code as string | null,
+          revision: BigInt(String(r.rows[0]?.revision ?? "0")),
+        };
       });
-      expect(still).toBe("MODEFLIP1");
+      expect(still.code).toBe("MODEFLIP1");
+
+      const removed = await removeCartCoupon(persistence, access, {
+        expectedRevision: still.revision,
+      });
+      expect(removed.manualCouponCode).toBeNull();
+
+      checkout = await startCheckout(
+        persistence,
+        actors.customerA,
+        { cartId },
+        opts,
+      );
+      checkout = await setCheckoutDestination(
+        persistence,
+        actors.customerA,
+        {
+          checkoutId: checkout.id,
+          expectedCheckoutRevision: checkout.revision,
+          destination: { kind: "SAVED_ADDRESS", savedAddressId: addressId },
+        },
+        opts,
+      );
+      const afterRemoval = await evaluateCheckout(
+        persistence,
+        actors.customerA,
+        {
+          checkoutId: checkout.id,
+          expectedCheckoutRevision: checkout.revision,
+        },
+        opts,
+      );
+      expect(afterRemoval.snapshot.manualCouponCode).toBeNull();
+      expect(afterRemoval.snapshot.promotionDiscountPaise).toBe(BigInt(0));
+      expect(afterRemoval.snapshot.grandTotalPaise).toBeGreaterThan(deliveryPayable);
     });
   });
 
